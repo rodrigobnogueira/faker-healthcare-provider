@@ -501,6 +501,14 @@ python3 -m venv .venv
   how lint drift lands on `main` — either wire it into `.github/workflows/tests.yml` or
   remove it from the extra. Keep the arguments identical to `.pre-commit-config.yaml` so
   the hooks and CI cannot disagree about what "clean" means.
+- **The wheel ships only the `faker_healthcare` package and its `.dist-info`.**
+  `[tool.setuptools.packages.find]` names the package (`include = ["faker_healthcare",
+  "faker_healthcare.*"]`): a bare `where = ["."]` also installs `tests/` and `scripts/` as
+  top-level packages in site-packages, where they overwrite the files of any other provider
+  installed alongside. The `package` job in `.github/workflows/tests.yml` builds the
+  distributions, runs `twine check`, and fails if the wheel holds anything else. The license
+  is a PEP 639 expression (`license = "MIT"` plus `license-files`), so no `License ::`
+  classifier.
 
 ## Publishing a Release
 

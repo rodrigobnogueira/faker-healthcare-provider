@@ -43,6 +43,12 @@ Run the same four gates CI runs, from the repository root:
 .venv/bin/python -m mypy --ignore-missing-imports --no-strict-optional .
 ```
 
+CI's `package` job also builds the sdist and wheel, runs `twine check`, and fails if the
+wheel holds anything besides the `faker_healthcare` package and its metadata. Keep
+`[tool.setuptools.packages.find]` limited to `faker_healthcare`: `tests/` or `scripts/`
+landing in the wheel would be installed as top-level packages and clobber other providers'
+files.
+
 Optionally install the hooks so the same checks run on commit — the pinned hook
 versions are also executed by CI:
 
