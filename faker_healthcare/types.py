@@ -252,3 +252,133 @@ class PatientRecord(_PatientRecordBase, total=False):
     """
 
     assessment: AssessmentScore
+
+
+class KinRelationship(TypedDict):
+    """Who a next-of-kin relationship can be, in `faker_healthcare.clinical_notes`.
+
+    `sex` is the relative's sex, which is what picks a matching given name. The age
+    window is the *patient's* age, inclusive: a patient of 85 is not brought to clinic by
+    their mother, and a patient of 20 has no adult grandchild. `max_patient_age` is
+    `None` for no upper bound. `may_share_family_name` is false for the relationships that
+    are not family (a carer); for the rest the family name is shared on a coin toss,
+    because naming conventions differ by country and by family.
+    """
+
+    sex: Sex
+    min_patient_age: int
+    max_patient_age: int | None
+    may_share_family_name: bool
+
+
+class HealthcareFacility(TypedDict):
+    """A fictional facility and its postal address.
+
+    `name` comes from a screened, committed list (see `scripts/generate_facility_names.py`)
+    and `address` is a street address and postcode from Faker's own address provider for
+    the generator's locale, placed in the facility's fictional town, so the town in the
+    name and the town in the address agree.
+    """
+
+    name: str
+    address: str
+
+
+# Everything `clinical_note()` marks in its text. The identifying kinds are listed in
+# `faker_healthcare.clinical_notes.IDENTIFYING_SPAN_KINDS`; a test asserts that this
+# Literal and the module's kind table are the same set.
+NoteSpanKind = Literal[
+    "patient_given_name",
+    "patient_family_name",
+    "date_of_birth",
+    "nhs_number",
+    "record_number",
+    "kin_given_name",
+    "kin_family_name",
+    "clinician_given_name",
+    "clinician_family_name",
+    "facility",
+    "note_date",
+    "age",
+    "symptom",
+    "kin_relationship",
+    "alcohol_units",
+    "alcohol_grams",
+    "alcohol_category",
+    "medication",
+    "lab_analyte",
+    "lab_value",
+    "assessment_score",
+    "diagnosis",
+    "icd10",
+    "job_title",
+]
+
+
+class NoteSpan(TypedDict):
+    """One marked value inside a generated note: `text[start:end] == value`, always.
+
+    `identifying` says whether a de-identification tool is expected to remove it: names,
+    dates, identifiers, the facility. The clinical content (a drug name, a lab value, a
+    diagnosis) is marked too, with `identifying` false, so a test can also assert that a
+    scrubber left it alone.
+    """
+
+    kind: NoteSpanKind
+    start: int
+    end: int
+    value: str
+    identifying: bool
+
+
+class ClinicalNote(TypedDict):
+    """A short free-text note, the ground truth of what it embeds, and its patient.
+
+    `patient` is the patient or record the note was written about — the one passed in, or
+    the record generated for it — so the structured data and the free text can be checked
+    against each other.
+    """
+
+    text: str
+    spans: list[NoteSpan]
+    patient: Patient
+
+
+class NoteLanguage(TypedDict):
+    """How one locale writes a clinical note: the words, never the structure.
+
+    The slots, their order, the placeholders each slot may use and which of them are
+    identifying live once in `faker_healthcare.clinical_notes`; this carries only what
+    differs by language. Every locale defines every key, and every template is checked
+    against the placeholders its slot allows (`tests/test_notes.py`).
+
+    - `templates`: slot ID -> the phrasings of that line, at least two.
+    - `full_name`: how a full name is written (`"{given} {family}"`, `"{family}{given}"`).
+    - `patient_references`: per sex, the ways a note opens a sentence about the patient
+      (`"Mrs {family}"`, `"Frau {family}"`, `"{family}女士"`).
+    - `month_names`: twelve month names, January first, for the dates that spell one out.
+    - `date_formats`: date layouts over the fields `d`, `dd`, `m`, `mm`, `yyyy`, `month`.
+    - `decimal_separator`: `"."` or `","`.
+    - `route_shorthand`, `frequency_shorthand`: route and frequency ID -> how a clinician
+      in that country abbreviates it on a medication line (`BD`, `1-0-1`, `bid`).
+    - `unit_words`: dose unit -> how it is written on a medication line.
+    - `medication_line`, `lab_line`, `abnormal_lab_line`, `assessment_line`: the layout of
+      those composite values.
+    - `facility_address`: the postal-address layout over `street_address`, `postcode`
+      and `place`.
+    """
+
+    templates: dict[str, tuple[str, ...]]
+    full_name: str
+    patient_references: dict[str, tuple[str, ...]]
+    month_names: tuple[str, ...]
+    date_formats: tuple[str, ...]
+    decimal_separator: str
+    route_shorthand: dict[str, str]
+    frequency_shorthand: dict[str, str]
+    unit_words: dict[str, str]
+    medication_line: str
+    lab_line: str
+    abnormal_lab_line: str
+    assessment_line: str
+    facility_address: str

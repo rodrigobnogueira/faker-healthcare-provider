@@ -267,3 +267,50 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Reposo vocal",
     "Férula de muñeca",
 )
+
+# Puestos del personal sanitario (SNS), por rol (clinical_notes.JOB_ROLE_IDS); pares (femenino, masculino).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
+    "consultant_psychiatrist": ("Médica adjunta de Psiquiatría", "Médico adjunto de Psiquiatría"),
+    "consultant_cardiologist": ("Médica adjunta de Cardiología", "Médico adjunto de Cardiología"),
+    "consultant_neurologist": ("Médica adjunta de Neurología", "Médico adjunto de Neurología"),
+    "consultant_general_surgeon": ("Médica adjunta de Cirugía General y del Aparato Digestivo", "Médico adjunto de Cirugía General y del Aparato Digestivo"),
+    "consultant_anaesthetist": ("Médica adjunta de Anestesiología y Reanimación", "Médico adjunto de Anestesiología y Reanimación"),
+    "consultant_geriatrician": ("Médica adjunta de Geriatría", "Médico adjunto de Geriatría"),
+    "consultant_paediatrician": ("Médica adjunta de Pediatría", "Médico adjunto de Pediatría"),
+    "consultant_emergency_medicine": ("Médica adjunta de Urgencias", "Médico adjunto de Urgencias"),
+    "specialty_registrar": ("Médica interna residente", "Médico interno residente"),
+    "general_practitioner": ("Médica de familia", "Médico de familia"),
+    "staff_nurse": ("Enfermera", "Enfermero"),
+    "ward_manager": ("Supervisora de enfermería", "Supervisor de enfermería"),
+    "clinical_nurse_specialist": ("Enfermera de práctica avanzada", "Enfermero de práctica avanzada"),
+    "mental_health_nurse": ("Enfermera especialista en salud mental", "Enfermero especialista en salud mental"),
+    "midwife": ("Matrona", "Matrón"),
+    "healthcare_assistant": ("Técnica en cuidados auxiliares de enfermería", "Técnico en cuidados auxiliares de enfermería"),
+    "physiotherapist": ("Fisioterapeuta", "Fisioterapeuta"),
+    "occupational_therapist": ("Terapeuta ocupacional", "Terapeuta ocupacional"),
+    "clinical_psychologist": ("Psicóloga clínica", "Psicólogo clínico"),
+    "pharmacist": ("Farmacéutica de hospital", "Farmacéutico de hospital"),
+    "dietitian": ("Dietista-nutricionista", "Dietista-nutricionista"),
+    "speech_and_language_therapist": ("Logopeda", "Logopeda"),
+    "radiographer": ("Técnica superior en imagen para el diagnóstico", "Técnico superior en imagen para el diagnóstico"),
+}
+
+# Parentesco del familiar o cuidador, por ID (clinical_notes.KIN_RELATIONSHIPS).
+NEXT_OF_KIN_RELATIONSHIPS: dict[str, str] = {
+    "mother": "Madre",
+    "father": "Padre",
+    "grandmother": "Abuela",
+    "grandfather": "Abuelo",
+    "wife": "Esposa",
+    "husband": "Esposo",
+    "female_partner": "Pareja",
+    "male_partner": "Pareja",
+    "daughter": "Hija",
+    "son": "Hijo",
+    "granddaughter": "Nieta",
+    "grandson": "Nieto",
+    "sister": "Hermana",
+    "brother": "Hermano",
+    "female_carer": "Cuidadora",
+    "male_carer": "Cuidador",
+}

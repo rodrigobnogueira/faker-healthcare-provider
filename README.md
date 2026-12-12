@@ -155,6 +155,13 @@ fails CI.
 | `nhs_number()` | 999 043 7718 *(reserved test range by default; Modulus 11 valid)* |
 | `patient()` | A scenario plus a sex, age and date of birth the condition allows |
 | `patient_record()` | The whole thing in one call: demographics, scenario, vitals, labs, medications |
+| `medical_job_title()` | Consultant Psychiatrist, Specialty Registrar, Staff Nurse *(the country's own grades per locale)* |
+| `next_of_kin_relationship()` | Daughter, Husband, Carer |
+| `healthcare_facility_name()` | Kestrelford General Hospital *(fictional, from a screened list)* |
+| `healthcare_facility()` | {'name': 'Klinikum Tannwalde', 'address': 'Erlenweg 4\n34567 Tannwalde'} |
+| `healthcare_facility_address()` | 'Rookstead Mental Health Unit\n974 Eaton Key Apt. 752\nRookstead\n80575' |
+| `alcohol_history()` | Alcohol: 14 units/week (Low risk) *(the note's phrasings, on their own)* |
+| `clinical_note()` | A free-text note plus the exact span of every identifier in it |
 
 `generic_drug()` draws only from drug substances. Treatments that are not drugs —
 surgery, devices, diets, "No Medications" — come from `intervention()`. A condition's
@@ -164,7 +171,8 @@ still contains both, because that is what makes the record realistic.
 Accessors that take a `disease=` argument (`icd10_code`, `symptom`, `medication`,
 `disease_symptoms`, `medications`, `patient_scenario`, `blood_pressure`,
 `vital_sign_measurement`, `vital_sign_measurements`, `lab_result`, `lab_panel`,
-`medication_order`, `medication_orders`, `assessment_score`, `patient`, `patient_record`)
+`medication_order`, `medication_orders`, `assessment_score`, `patient`, `patient_record`,
+and `clinical_note(patient=...)` for a patient whose disease it does not know)
 raise `ValueError` for a disease that is not in the catalogue; they never fall back to an
 unrelated condition's data.
 
@@ -326,6 +334,101 @@ fake_es.medication_order(disease='Diabetes mellitus tipo 2')
 #  'frequency': 'Dos veces al día', 'status': 'Tratamiento actual'}
 ```
 
+## Free-Text Notes for De-identification Testing
+
+`clinical_note()` writes a short clinical note that embeds a patient's identifiers — name,
+date of birth, hospital record number (and in English an NHS Number from the reserved 999
+range), a relative's name and relationship, the facility, the clinician — alongside an
+alcohol history, a medication line in clinical shorthand, a lab value and the diagnosis.
+It returns the **exact position of every one of them**, which is the ground truth a
+de-identification test needs and the thing a hand-written note cannot give you.
+
+```python
+from datetime import date
+
+from faker import Faker
+from faker_healthcare import HealthcareProvider
+
+fake = Faker()
+fake.add_provider(HealthcareProvider)
+fake.seed_instance(7)
+
+record = fake.patient_record(disease='Depression', reference_date=date(2026, 6, 15))
+note = fake.clinical_note(patient=record, reference_date=date(2026, 6, 15))
+print(note['text'])
+# 15/06/2026: seen in clinic at Fernhallow Mental Health Unit
+# Patient: Justin Montgomery (DOB: 2003-07-30; NHS No: 999 319 4875; MRN: 56100526)
+# Attended with Michael Patterson (Partner).
+# Justin Montgomery (22) - main concern: Insomnia.
+# Alcohol: 10 units/week (Low risk).
+# Past medication: Duloxetine 60 mg PO OD.
+# Recent results: White Blood Cell Count 4.6 x10^9/L.
+# Scores: PHQ-9 14/27 (Moderate).
+# Working diagnosis: Depression [F32.9].
+# Julie Mclean, Specialty Registrar
+
+for span in note['spans']:
+    assert note['text'][span['start']:span['end']] == span['value']
+
+to_scrub = {span['value'] for span in note['spans'] if span['identifying']}
+must_survive = {span['value'] for span in note['spans'] if span['kind'] == 'medication'}
+
+fake.medical_job_title(role='consultant_psychiatrist')  # 'Consultant Psychiatrist'
+fake.next_of_kin_relationship(patient_age=80)           # 'Son' (never 'Mother' at 80)
+fake.healthcare_facility()
+# {'name': 'Rookstead Mental Health Unit', 'address': '797 Mary Groves Suite 104\nRookstead\n85321'}
+
+# Several notes about one patient: pass the identifiers your own records hold.
+nhs = fake.nhs_number()
+notes = [
+    fake.clinical_note(patient=record, reference_date=date(2026, 6, 15), given_name='Ada', family_name='Lovelace', nhs_number=nhs, record_number='55501234')
+    for _ in range(3)
+]
+assert all(nhs in each['text'] for each in notes)
+
+# A child gets a note without the adult-only lines.
+child = fake.patient(disease='Croup', reference_date=date(2026, 6, 15))
+print(fake.clinical_note(patient=child, reference_date=date(2026, 6, 15))['text'])
+# Clinic note, Elderwyke Mental Health Unit, 15/06/2026
+# Re: Joann Dunn, DOB 09/09/2025, NHS number 999 233 0791, hospital no. 34473646
+# Attended with Robert Dunn (Father).
+# Joann Dunn (0) - main concern: Barking Cough.
+# Working diagnosis: Croup [J05.0].
+# Signed: Victoria Vega (General Practitioner)
+```
+
+- **Spans are exact by construction.** Each value is rendered into the text by a renderer
+  that records where it landed, never found by searching afterwards — a search would find
+  the patient's family name inside the relative's too. `kind` says what each span is
+  (`patient_given_name`, `date_of_birth`, `nhs_number`, `medication`, `lab_value`, …) and
+  `identifying` says whether a scrubber should remove it; the clinical content is marked as
+  well, so a test can check it survived.
+- **The note agrees with its patient.** Diagnosis, ICD-10 code, symptom, sex, age and date
+  of birth are the record's; the drug is one of the record's own medication orders, the lab
+  value comes from its panel (an abnormal one when there is one), and a score appears only
+  for a condition this package scores. Pass a `patient()` or `patient_record()`, or let the
+  method generate a record. It refuses a patient who is not their stated age on
+  `reference_date`.
+- **Signed by someone who would see the patient**: a GP or a specialty registrar, the
+  consultant of the condition's specialty (psychiatry for chapter F, neurology for G,
+  cardiology for I), and a geriatrician from 75.
+- **Children get a shorter note.** For a patient under 18 the note leaves out the alcohol
+  history, the medication line, the lab value and the assessment, which all quote adult
+  data, refers to the child by name rather than "Mr" or "Mrs", and is signed by a
+  paediatrician or a GP. Every identifier is still in it.
+- **Several notes about one patient.** `given_name=`, `family_name=`, `nhs_number=` and
+  `record_number=` write your patient's identifiers into the note exactly as given, so a
+  series of notes can share them; anything not passed is invented per note.
+- **Every locale writes its own note**: the NHS Number only in English, a hospital record
+  number everywhere, the country's date layouts and decimal separator, and its own
+  prescribing shorthand — `BD`/`nocte` in English, `1-0-1` in German, `cada 12 h` in
+  Spanish, `bid`/`qn` in Chinese. Outside English, alcohol is written in grams per week,
+  because the UK unit (8 g) is not the standard drink anywhere else.
+- **Facility names are fictional and come from a screened list**, never from Faker's city
+  provider (which returns real cities in several locales). `healthcare_facility()` puts the
+  address in the facility's own fictional town; `healthcare_facility_address()` returns the
+  name and address as one letterhead-style block.
+
 ## Locale-Specific Features
 
 Each locale includes:
@@ -363,6 +466,8 @@ All data generated by this provider is **synthetic test data** for development a
   `nhs_number(official_test_range=False)` and is opt-in for exactly that reason.
 
 - **Reference intervals are not a laboratory's reference intervals.** The ranges in `clinical_values.py` are round adult values from widely published references, chosen so generated records look plausible. Real intervals vary by assay, analyser, population, sex, age and pregnancy, and every real report carries its own. Never interpret a generated value against them.
+
+- **Facility names are curated fictional names**, drawn from a fixed list per locale (`facility_names.py`, written by `scripts/generate_facility_names.py`): a few invented place names crossed with that country's facility patterns. Each place name was screened on **2026-12-12** against an append-only denylist and against every place name Faker's address providers ship, and read in an **LLM reading pass**. The same day every place name was searched in **OpenStreetMap** for its country, and the English ones in the **NHS Organisation Data Service**; eleven found as real settlements were replaced and went into the denylist. The other national registers (CNES, FINESS, the Spanish and German hospital catalogues, a Chinese registry) were not searched. Reports of a collision are welcome and land in the denylist.
 
 - **Diagnoses & ICD-10 codes** are drawn from real classifications so records look realistic. Granular codes are **ICD-10-CM** (produced by CDC/NCHS and distributed free by the U.S. government); base codes are **WHO ICD-10**, © World Health Organization, used under [**CC BY-ND 3.0 IGO**](https://creativecommons.org/licenses/by-nd/3.0/igo/) — reproduced verbatim, with attribution.
 - **Generic drug names** are real non-proprietary names: the WHO **International Nonproprietary Name (INN)**, which WHO formally places in the public domain, or the name adopted in that locale's clinical use where it differs (the English catalogue uses *Acetaminophen* and *Albuterol*, the US-adopted names for INN paracetamol and salbutamol).

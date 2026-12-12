@@ -271,3 +271,50 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Repouso vocal",
     "Tala de punho",
 )
+
+# Cargos de profissionais de saúde (SUS), por papel (clinical_notes.JOB_ROLE_IDS); pares (feminino, masculino).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
+    "consultant_psychiatrist": ("Médica psiquiatra", "Médico psiquiatra"),
+    "consultant_cardiologist": ("Médica cardiologista", "Médico cardiologista"),
+    "consultant_neurologist": ("Médica neurologista", "Médico neurologista"),
+    "consultant_general_surgeon": ("Cirurgiã geral", "Cirurgião geral"),
+    "consultant_anaesthetist": ("Médica anestesiologista", "Médico anestesiologista"),
+    "consultant_geriatrician": ("Médica geriatra", "Médico geriatra"),
+    "consultant_paediatrician": ("Médica pediatra", "Médico pediatra"),
+    "consultant_emergency_medicine": ("Médica emergencista", "Médico emergencista"),
+    "specialty_registrar": ("Médica residente", "Médico residente"),
+    "general_practitioner": ("Médica de família e comunidade", "Médico de família e comunidade"),
+    "staff_nurse": ("Enfermeira", "Enfermeiro"),
+    "ward_manager": ("Enfermeira-chefe", "Enfermeiro-chefe"),
+    "clinical_nurse_specialist": ("Enfermeira especialista", "Enfermeiro especialista"),
+    "mental_health_nurse": ("Enfermeira de saúde mental", "Enfermeiro de saúde mental"),
+    "midwife": ("Enfermeira obstétrica", "Enfermeiro obstétrico"),
+    "healthcare_assistant": ("Técnica de enfermagem", "Técnico de enfermagem"),
+    "physiotherapist": ("Fisioterapeuta", "Fisioterapeuta"),
+    "occupational_therapist": ("Terapeuta ocupacional", "Terapeuta ocupacional"),
+    "clinical_psychologist": ("Psicóloga clínica", "Psicólogo clínico"),
+    "pharmacist": ("Farmacêutica clínica", "Farmacêutico clínico"),
+    "dietitian": ("Nutricionista", "Nutricionista"),
+    "speech_and_language_therapist": ("Fonoaudióloga", "Fonoaudiólogo"),
+    "radiographer": ("Técnica em radiologia", "Técnico em radiologia"),
+}
+
+# Parentesco do familiar ou cuidador, por ID (clinical_notes.KIN_RELATIONSHIPS).
+NEXT_OF_KIN_RELATIONSHIPS: dict[str, str] = {
+    "mother": "Mãe",
+    "father": "Pai",
+    "grandmother": "Avó",
+    "grandfather": "Avô",
+    "wife": "Esposa",
+    "husband": "Marido",
+    "female_partner": "Companheira",
+    "male_partner": "Companheiro",
+    "daughter": "Filha",
+    "son": "Filho",
+    "granddaughter": "Neta",
+    "grandson": "Neto",
+    "sister": "Irmã",
+    "brother": "Irmão",
+    "female_carer": "Cuidadora",
+    "male_carer": "Cuidador",
+}

@@ -59,6 +59,12 @@ class TestOptimization:
             # tests/test_locales.py::TestClinicalLabelParity asserts from the other side.
             "clinical_labels",
             "medication_names",
+            # Words for staff, next of kin and notes, and the screened facility list. A
+            # locale that inherited one of these would write English into its notes.
+            "medical_job_titles",
+            "next_of_kin_relationships",
+            "healthcare_facilities",
+            "note_language",
         ]
 
         all_providers = {**{"en (base)": HealthcareProvider}, **locale_providers}

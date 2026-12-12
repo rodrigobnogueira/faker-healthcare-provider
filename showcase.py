@@ -206,6 +206,35 @@ def showcase_records() -> None:
         print(f"  • [{order['status']:<8}] {order['medication']:<22} {dose}")
 
 
+def showcase_notes() -> None:
+    """Demonstrate staff, next of kin, facilities and free-text notes with their spans."""
+    print_header("Staff, Next of Kin, Facilities & Free-Text Notes")
+
+    print_subheader("Clinical Staff Job Titles")
+    for _ in range(4):
+        print(f"  • {fake.medical_job_title()}")
+
+    print_subheader("Next of Kin (for a patient of 80)")
+    for _ in range(4):
+        print(f"  • {fake.next_of_kin_relationship(patient_age=80)}")
+
+    print_subheader("Healthcare Facilities (fictional, screened list; address in the same town)")
+    for _ in range(2):
+        facility = fake.healthcare_facility()
+        print(f"  • {facility['name']}")
+        for line in facility["address"].split("\n"):
+            print(f"      {line}")
+
+    print_subheader("A Clinical Note and its Ground-Truth Spans")
+    note = fake.clinical_note()
+    print()
+    print(note["text"])
+    print()
+    for span in note["spans"]:
+        marker = "scrub" if span["identifying"] else "keep "
+        print(f"  • [{marker}] {span['kind']:<22} {span['start']:>4}-{span['end']:<4} {span['value']}")
+
+
 def showcase_patient_scenarios() -> None:
     """Demonstrate complete patient scenario generation."""
     print_header("Complete Patient Scenarios")
@@ -291,6 +320,7 @@ def main() -> None:
     showcase_correlated_data()
     showcase_measurements()
     showcase_records()
+    showcase_notes()
     showcase_patient_scenarios()
     showcase_multi_language()
 
