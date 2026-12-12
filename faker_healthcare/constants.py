@@ -15,7 +15,9 @@ __all__ = [
     "BRAND_SUFFIXES",
     "HOSPITAL_DEPARTMENTS",
     "INSURANCE_PLANS",
+    "MEDICAL_JOB_TITLES",
     "MEDICAL_PROCEDURES",
+    "NEXT_OF_KIN_RELATIONSHIPS",
     "NON_DRUG_INTERVENTIONS",
     "VITAL_SIGNS",
 ]
@@ -439,3 +441,59 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Voice Rest",
     "Wrist Splint",
 )
+
+# Clinical staff job titles, by locale-neutral role ID (faker_healthcare.clinical_notes.JOB_ROLE_IDS).
+# Each value is a (female, male) pair, because most of the six languages inflect a
+# title for the holder's sex; in English the two are the same. These are NHS titles
+# and grades, like the NHS Number this package generates, so the spelling is British
+# (Anaesthetist, Paediatrician) even though the clinical catalogue is US English: a
+# grade is a proper title, and it is spelled the way the health service spells it.
+# Every locale defines the same keys (tests/test_notes.py).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
+    "consultant_psychiatrist": ("Consultant Psychiatrist", "Consultant Psychiatrist"),
+    "consultant_cardiologist": ("Consultant Cardiologist", "Consultant Cardiologist"),
+    "consultant_neurologist": ("Consultant Neurologist", "Consultant Neurologist"),
+    "consultant_general_surgeon": ("Consultant General Surgeon", "Consultant General Surgeon"),
+    "consultant_anaesthetist": ("Consultant Anaesthetist", "Consultant Anaesthetist"),
+    "consultant_geriatrician": ("Consultant Geriatrician", "Consultant Geriatrician"),
+    "consultant_paediatrician": ("Consultant Paediatrician", "Consultant Paediatrician"),
+    "consultant_emergency_medicine": ("Consultant in Emergency Medicine", "Consultant in Emergency Medicine"),
+    "specialty_registrar": ("Specialty Registrar", "Specialty Registrar"),
+    "general_practitioner": ("General Practitioner", "General Practitioner"),
+    "staff_nurse": ("Staff Nurse", "Staff Nurse"),
+    "ward_manager": ("Ward Manager", "Ward Manager"),
+    "clinical_nurse_specialist": ("Clinical Nurse Specialist", "Clinical Nurse Specialist"),
+    "mental_health_nurse": ("Community Mental Health Nurse", "Community Mental Health Nurse"),
+    "midwife": ("Midwife", "Midwife"),
+    "healthcare_assistant": ("Healthcare Assistant", "Healthcare Assistant"),
+    "physiotherapist": ("Physiotherapist", "Physiotherapist"),
+    "occupational_therapist": ("Occupational Therapist", "Occupational Therapist"),
+    "clinical_psychologist": ("Clinical Psychologist", "Clinical Psychologist"),
+    "pharmacist": ("Clinical Pharmacist", "Clinical Pharmacist"),
+    "dietitian": ("Dietitian", "Dietitian"),
+    "speech_and_language_therapist": ("Speech and Language Therapist", "Speech and Language Therapist"),
+    "radiographer": ("Diagnostic Radiographer", "Diagnostic Radiographer"),
+}
+
+# Next-of-kin relationship words, by locale-neutral relationship ID
+# (faker_healthcare.clinical_notes.KIN_RELATIONSHIPS, which also holds each one's sex and
+# the patient ages it fits). In the form a record field uses, so a note can write
+# "Jane Smith (Daughter)" without inflecting the word. Every locale defines the same keys.
+NEXT_OF_KIN_RELATIONSHIPS: dict[str, str] = {
+    "mother": "Mother",
+    "father": "Father",
+    "grandmother": "Grandmother",
+    "grandfather": "Grandfather",
+    "wife": "Wife",
+    "husband": "Husband",
+    "female_partner": "Partner",
+    "male_partner": "Partner",
+    "daughter": "Daughter",
+    "son": "Son",
+    "granddaughter": "Granddaughter",
+    "grandson": "Grandson",
+    "sister": "Sister",
+    "brother": "Brother",
+    "female_carer": "Carer",
+    "male_carer": "Carer",
+}
