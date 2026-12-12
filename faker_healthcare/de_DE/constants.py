@@ -266,3 +266,50 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Stimmruhe",
     "Handgelenkschiene",
 )
+
+# Berufsbezeichnungen im Krankenhaus, nach Rolle (clinical_notes.JOB_ROLE_IDS); Paare (weiblich, männlich).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
+    "consultant_psychiatrist": ("Oberärztin Psychiatrie und Psychotherapie", "Oberarzt Psychiatrie und Psychotherapie"),
+    "consultant_cardiologist": ("Oberärztin Kardiologie", "Oberarzt Kardiologie"),
+    "consultant_neurologist": ("Oberärztin Neurologie", "Oberarzt Neurologie"),
+    "consultant_general_surgeon": ("Oberärztin Allgemeinchirurgie", "Oberarzt Allgemeinchirurgie"),
+    "consultant_anaesthetist": ("Oberärztin Anästhesiologie", "Oberarzt Anästhesiologie"),
+    "consultant_geriatrician": ("Oberärztin Geriatrie", "Oberarzt Geriatrie"),
+    "consultant_paediatrician": ("Oberärztin Kinder- und Jugendmedizin", "Oberarzt Kinder- und Jugendmedizin"),
+    "consultant_emergency_medicine": ("Oberärztin Zentrale Notaufnahme", "Oberarzt Zentrale Notaufnahme"),
+    "specialty_registrar": ("Assistenzärztin", "Assistenzarzt"),
+    "general_practitioner": ("Fachärztin für Allgemeinmedizin", "Facharzt für Allgemeinmedizin"),
+    "staff_nurse": ("Pflegefachfrau", "Pflegefachmann"),
+    "ward_manager": ("Stationsleiterin", "Stationsleiter"),
+    "clinical_nurse_specialist": ("Pflegeexpertin APN", "Pflegeexperte APN"),
+    "mental_health_nurse": ("Fachkrankenschwester für Psychiatrie", "Fachkrankenpfleger für Psychiatrie"),
+    "midwife": ("Hebamme", "Hebamme"),
+    "healthcare_assistant": ("Pflegehelferin", "Pflegehelfer"),
+    "physiotherapist": ("Physiotherapeutin", "Physiotherapeut"),
+    "occupational_therapist": ("Ergotherapeutin", "Ergotherapeut"),
+    "clinical_psychologist": ("Psychologische Psychotherapeutin", "Psychologischer Psychotherapeut"),
+    "pharmacist": ("Stationsapothekerin", "Stationsapotheker"),
+    "dietitian": ("Diätassistentin", "Diätassistent"),
+    "speech_and_language_therapist": ("Logopädin", "Logopäde"),
+    "radiographer": ("Medizinische Technologin für Radiologie", "Medizinischer Technologe für Radiologie"),
+}
+
+# Verwandtschaftsverhältnis bzw. Pflegeperson, nach ID (clinical_notes.KIN_RELATIONSHIPS).
+NEXT_OF_KIN_RELATIONSHIPS: dict[str, str] = {
+    "mother": "Mutter",
+    "father": "Vater",
+    "grandmother": "Großmutter",
+    "grandfather": "Großvater",
+    "wife": "Ehefrau",
+    "husband": "Ehemann",
+    "female_partner": "Partnerin",
+    "male_partner": "Partner",
+    "daughter": "Tochter",
+    "son": "Sohn",
+    "granddaughter": "Enkelin",
+    "grandson": "Enkel",
+    "sister": "Schwester",
+    "brother": "Bruder",
+    "female_carer": "Pflegeperson",
+    "male_carer": "Pflegeperson",
+}

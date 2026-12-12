@@ -29,6 +29,16 @@ changes small, data-focused, and easy to verify.
   docstring before touching it: it carries the copyright boundary that forbids item text.
 - `faker_healthcare/identifiers.py` — generated patient identifiers and their check-digit
   arithmetic (currently the NHS Number, Modulus 11), and the reserved-test-range rule.
+- `faker_healthcare/clinical_notes.py` — the **locale-neutral** structure of the staff, next-of-kin
+  and note API: the job-role and relationship IDs (with each relationship's sex and patient-age
+  window), the note skeleton (`NOTE_SLOTS`, the placeholders each slot allows), the span kinds and
+  which are identifying, and the renderer that produces exact spans.
+- `faker_healthcare/note_templates.py` and `faker_healthcare/<locale>/note_templates.py` — how that
+  locale phrases a note (`NOTE_LANGUAGE`): slot templates, name and date layouts, prescribing
+  shorthand. Words only; every locale defines every key.
+- `faker_healthcare/facility_names.py` and `faker_healthcare/<locale>/facility_names.py` —
+  **generated** by `scripts/generate_facility_names.py`; the screened fictional facility names.
+  Never edit them by hand.
 - `faker_healthcare/clinical_labels.py` and `faker_healthcare/<locale>/clinical_labels.py` —
   the display words for those IDs: `CLINICAL_LABELS` (analyte and vital names, the
   low/normal/high flags, the alcohol categories, the administration routes, the dosing
@@ -41,9 +51,11 @@ changes small, data-focused, and easy to verify.
   for the former Python 3.10 floor (see the `types.py` docstring).
 - `faker_healthcare/<locale>/` — one package per locale (`pt_BR`, `es_ES`, `zh_CN`, `fr_FR`,
   `de_DE`), each with its own `__init__.py` (a `Provider` subclass), `constants.py`,
-  `clinical_labels.py`, and `disease_correlations.py`.
+  `clinical_labels.py`, `note_templates.py`, the generated `facility_names.py`, and
+  `disease_correlations.py`. Each `constants.py` also carries `MEDICAL_JOB_TITLES` (role ID →
+  (female, male) title) and `NEXT_OF_KIN_RELATIONSHIPS` (relationship ID → word).
 - `tests/` — `test_provider.py`, `test_correlations.py`, `test_locales.py`,
-  `test_clinical_values.py`, `test_records.py`, `test_performance.py`, `test_readme.py`,
+  `test_clinical_values.py`, `test_records.py`, `test_notes.py`, `test_performance.py`, `test_readme.py`,
   `conftest.py`
   (which loads the generator script so the tests re-run its screens instead of restating
   them), and `zh_cn_equivalents.py` — the committed English→Simplified Chinese equivalent
@@ -143,7 +155,9 @@ not know** — `icd10_code`, `symptom`, `medication`, `disease_symptoms`, `medic
 caller asked about one condition and would silently receive another condition's data, which
 is precisely the failure this library exists to prevent. The same applies to an unknown
 measurement or instrument ID (`lab_result(analyte=...)`,
-`vital_sign_measurement(name=...)`, `assessment_score(instrument=...)`).
+`vital_sign_measurement(name=...)`, `assessment_score(instrument=...)`), an unknown role or sex
+(`medical_job_title(role=..., sex=...)`), a negative `next_of_kin_relationship(patient_age=...)`, and
+a `clinical_note(patient=...)` whose disease, code, age or labels this locale cannot vouch for.
 
 ## Measurements (the locale-neutral half)
 
@@ -252,6 +266,44 @@ split applies: **numeric tables are locale-neutral, only words are translated.**
   draws thousands of seeded patients per weighted condition and fails if the observed split
   or age shape drifts from the configured one, if a weighting silently becomes a lock, or if
   a constrained code is not a real catalogue code. A weighting nobody measures is a comment.
+
+## Staff, Next of Kin, Facilities and Free-Text Notes
+
+`medical_job_title()`, `next_of_kin_relationship()`, `healthcare_facility_name()`,
+`healthcare_facility()` and `clinical_note()` follow the same split: **structure in
+`clinical_notes.py`, words per locale.**
+
+- **Roles and relationships are IDs.** A new role or relationship goes into `JOB_ROLE_IDS` /
+  `KIN_RELATIONSHIPS` and into all six `constants.py` files in the same change, with the
+  title the role carries in *that country's* system (NHS grades in English, `Oberärztin`/`Oberarzt`
+  in German), not a translation of the English one. Titles are (female, male) pairs because
+  most of the languages inflect them. Pick roles that exist in all six systems.
+- **A relationship carries its own sex and the patient ages it fits**, so the relative's
+  given name matches and nobody of 85 is brought in by their mother. Every age must keep at
+  least one relationship; a test walks every age.
+- **Spans are produced by rendering, never by searching the text.** Every value goes into a
+  note through `clinical_notes.render()`, which records where it landed. Do not add a value to
+  a note by string concatenation or `str.format` outside that renderer, and do not compute a
+  span with `text.find()`: a search finds the patient's family name inside the relative's.
+  `tests/test_notes.py` asserts `text[start:end] == value` over thousands of seeded notes per locale.
+- **A template uses only the placeholders its slot allows** (`NOTE_SLOT_FIELDS`), all the
+  required ones, plain `{name}` fields only. A new placeholder is a new entry there and in
+  `SPAN_KINDS` (and the `NoteSpanKind` Literal, which a test keeps equal to it), in the same change.
+- **The note agrees with its patient** — diagnosis, code, symptom, sex, age, date of birth,
+  the record's own medication orders, lab panel and assessment — and is **adults only**, like
+  `patient_record()`. A note never invents a drug, a dose or a lab value the record does not carry.
+- **The NHS Number appears only in the English note**; every locale carries a hospital record
+  number. Outside English, alcohol is written in grams per week (`ALCOHOL_UNIT_GRAMS`), because
+  the UK unit is not another country's standard drink.
+- **Templates are clinical phrasing written for this package.** The assessment line carries the
+  four fields `assessment_score()` returns and nothing from the instrument (see below), and no
+  template may be copied from another project's note generator or from a real record.
+- **Facility names follow the screened-set rule** (below): a committed list per locale, written
+  by `scripts/generate_facility_names.py`, re-screened entry by entry in `tests/test_notes.py`,
+  with an append-only `FACILITY_PLACE_DENYLIST` whose entries carry a reason. The current list
+  was read in an LLM reading pass on 2026-12-12 and **no facility register was searched**; the
+  script and the generated modules say so, with a TODO. Never build a facility name from Faker's
+  city provider, which returns real cities.
 
 ## Assessment Instruments: scores only, never item text
 
@@ -434,7 +486,9 @@ Number today, and whatever comes next.
 ## Generated Names (the screened-set rule)
 
 Applies to every **user-visible identifier this package invents** — a brand name, a product
-name, a facility or plan name, anything a consumer could mistake for a real named thing.
+name, a facility or plan name, anything a consumer could mistake for a real named thing. Two sets
+exist today: the brand names (`scripts/generate_brand_names.py`) and the facility names
+(`scripts/generate_facility_names.py`).
 Clinical data drawn from real catalogues (ICD-10 codes, INN drug names) is reference data
 and is governed by the rules above instead.
 
