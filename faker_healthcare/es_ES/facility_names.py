@@ -11,10 +11,10 @@ screens in that script (an append-only denylist, the place names Faker's address
 providers ship) and was read on 2026-12-12 in an LLM reading pass for whether it is a
 real town or a real facility's name.
 
-No register of real facilities was searched and no gazetteer of small towns, so a
-place name may be a real village somewhere; the claim is only that these facility
-names are not known real facilities. TODO: check them against the national facility
-register. A collision report is welcome and lands in FACILITY_PLACE_DENYLIST.
+On 2026-12-12 the place names were also searched in OpenStreetMap for this country,
+and the English ones in the NHS Organisation Data Service; names found as real
+settlements were dropped. Other national facility registers were not searched. A
+collision report is welcome and lands in FACILITY_PLACE_DENYLIST.
 """
 
 FACILITIES: tuple[tuple[str, str], ...] = (
@@ -26,17 +26,17 @@ FACILITIES: tuple[tuple[str, str], ...] = (
     ("Centro de Salud Mental de Navaclara", "Navaclara"),
     ("Centro de Salud Mental de Peñaserena", "Peñaserena"),
     ("Centro de Salud Mental de Riolargo", "Riolargo"),
+    ("Centro de Salud Mental de Robledalba", "Robledalba"),
     ("Centro de Salud Mental de Sotoalbar", "Sotoalbar"),
     ("Centro de Salud Mental de Torrealisa", "Torrealisa"),
-    ("Centro de Salud Mental de Valdeoliva", "Valdeoliva"),
     ("Centro de Salud Mental de Villacendra", "Villacendra"),
     ("Centro de Salud Monteaurora", "Monteaurora"),
     ("Centro de Salud Navaclara", "Navaclara"),
     ("Centro de Salud Peñaserena", "Peñaserena"),
     ("Centro de Salud Riolargo", "Riolargo"),
+    ("Centro de Salud Robledalba", "Robledalba"),
     ("Centro de Salud Sotoalbar", "Sotoalbar"),
     ("Centro de Salud Torrealisa", "Torrealisa"),
-    ("Centro de Salud Valdeoliva", "Valdeoliva"),
     ("Centro de Salud Villacendra", "Villacendra"),
     ("Consultorio Local de Alcorsilla", "Alcorsilla"),
     ("Consultorio Local de Castrolumbre", "Castrolumbre"),
@@ -44,9 +44,9 @@ FACILITIES: tuple[tuple[str, str], ...] = (
     ("Consultorio Local de Navaclara", "Navaclara"),
     ("Consultorio Local de Peñaserena", "Peñaserena"),
     ("Consultorio Local de Riolargo", "Riolargo"),
+    ("Consultorio Local de Robledalba", "Robledalba"),
     ("Consultorio Local de Sotoalbar", "Sotoalbar"),
     ("Consultorio Local de Torrealisa", "Torrealisa"),
-    ("Consultorio Local de Valdeoliva", "Valdeoliva"),
     ("Consultorio Local de Villacendra", "Villacendra"),
     ("Hospital Comarcal de Alcorsilla", "Alcorsilla"),
     ("Hospital Comarcal de Castrolumbre", "Castrolumbre"),
@@ -54,9 +54,9 @@ FACILITIES: tuple[tuple[str, str], ...] = (
     ("Hospital Comarcal de Navaclara", "Navaclara"),
     ("Hospital Comarcal de Peñaserena", "Peñaserena"),
     ("Hospital Comarcal de Riolargo", "Riolargo"),
+    ("Hospital Comarcal de Robledalba", "Robledalba"),
     ("Hospital Comarcal de Sotoalbar", "Sotoalbar"),
     ("Hospital Comarcal de Torrealisa", "Torrealisa"),
-    ("Hospital Comarcal de Valdeoliva", "Valdeoliva"),
     ("Hospital Comarcal de Villacendra", "Villacendra"),
     ("Hospital General de Alcorsilla", "Alcorsilla"),
     ("Hospital General de Castrolumbre", "Castrolumbre"),
@@ -64,8 +64,8 @@ FACILITIES: tuple[tuple[str, str], ...] = (
     ("Hospital General de Navaclara", "Navaclara"),
     ("Hospital General de Peñaserena", "Peñaserena"),
     ("Hospital General de Riolargo", "Riolargo"),
+    ("Hospital General de Robledalba", "Robledalba"),
     ("Hospital General de Sotoalbar", "Sotoalbar"),
     ("Hospital General de Torrealisa", "Torrealisa"),
-    ("Hospital General de Valdeoliva", "Valdeoliva"),
     ("Hospital General de Villacendra", "Villacendra"),
 )

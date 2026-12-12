@@ -16,15 +16,16 @@ from .clinical_labels import CLINICAL_LABELS, MEDICATION_NAMES
 from .clinical_notes import (
     JOB_ROLE_IDS,
     KIN_RELATIONSHIPS,
-    NOTE_AUTHOR_ROLE_IDS,
     NOTE_SLOTS,
     RECORD_NUMBER_RANGE,
     SPAN_KINDS,
     Fragment,
     join,
     leaf,
+    note_author_roles,
     plain,
     render,
+    template_fields,
 )
 from .clinical_values import (
     ADULT_AGE_RANGE,
@@ -652,6 +653,34 @@ class HealthcareProvider(BaseProvider):
             units = self.alcohol_units_per_week()
         return self._label(alcohol_category_key(units))
 
+    def alcohol_history(self, units: int | None = None) -> str:
+        """Return an alcohol history as a note writes it ("EtOH 14 u/wk (Moderate)").
+
+        One of this locale's note phrasings, with the weekly units, the grams where the
+        locale counts in grams, and the intake band agreeing with each other. It is the
+        line `clinical_note()` writes, on its own.
+
+        Args:
+            units: Weekly UK units; drawn from `alcohol_units_per_week()` if None. Zero
+                gives a non-drinker's line.
+
+        Raises:
+            ValueError: If units is negative.
+        """
+        if units is None:
+            units = self.alcohol_units_per_week()
+        elif units < 0:
+            raise ValueError(f"units must not be negative, got {units}")
+        template = self.random_element(self.note_language["templates"]["alcohol" if units else "alcohol_none"])
+        return render(template, self._alcohol_fragments(units)).text
+
+    def _alcohol_fragments(self, units: int) -> dict[str, Fragment]:
+        return {
+            "alcohol_units": leaf("alcohol_units", str(units)),
+            "alcohol_grams": leaf("alcohol_grams", str(round(units * ALCOHOL_UNIT_GRAMS))),
+            "alcohol_category": leaf("alcohol_category", self.alcohol_intake_category(units)),
+        }
+
     def lab_result(self, analyte: str | None = None, disease: str | None = None) -> LabResult:
         """Return one laboratory result, flagged against its reference interval.
 
@@ -1166,6 +1195,15 @@ class HealthcareProvider(BaseProvider):
         address = self.note_language["facility_address"].format(street_address=self.generator.street_address().strip(), postcode=self.generator.postcode(), place=place)
         return {"name": name, "address": address}
 
+    def healthcare_facility_address(self) -> str:
+        """Return a facility's name and postal address as one multi-line string.
+
+        The form a letterhead or an address block takes, the name on the first line:
+        `healthcare_facility()` joined, for code that wants the text rather than the parts.
+        """
+        facility = self.healthcare_facility()
+        return f"{facility['name']}\n{facility['address']}"
+
     # ----------------------------------------------------------------------------------
     # Free-text clinical notes
     #
@@ -1267,8 +1305,8 @@ class HealthcareProvider(BaseProvider):
             raise ValueError(f"Disease '{disease}' not found in disease correlations")
         if patient["icd10"] != self.disease_correlations[disease]["icd10"]:
             raise ValueError(f"Patient carries ICD-10 '{patient['icd10']}', but '{disease}' is {self.disease_correlations[disease]['icd10']}")
-        if patient["age"] < ADULT_AGE_RANGE[0]:
-            raise ValueError(f"clinical_note() is adults only (it embeds an adult dose, an adult reference interval and an alcohol history); the patient is {patient['age']}")
+        if patient["age"] < 0:
+            raise ValueError(f"The patient's age must not be negative, got {patient['age']}")
         if _age_on(patient["date_of_birth"], note_date) != patient["age"]:
             raise ValueError(f"The patient is {patient['age']}, but born {patient['date_of_birth']} they are not that age on {note_date}; pass the reference_date the patient was generated against")
 
@@ -1303,15 +1341,23 @@ class HealthcareProvider(BaseProvider):
             return self.assessment_score(disease=patient["disease"])
         return None
 
-    def clinical_note(self, patient: Patient | None = None, reference_date: date | None = None) -> ClinicalNote:
+    def clinical_note(
+        self,
+        patient: Patient | None = None,
+        reference_date: date | None = None,
+        *,
+        given_name: str | None = None,
+        family_name: str | None = None,
+        nhs_number: str | None = None,
+        record_number: str | int | None = None,
+    ) -> ClinicalNote:
         """Return a short free-text clinical note and the exact position of everything in it.
 
         Built for testing de-identification: the note embeds the patient's name, date of
         birth and record number (and in English the NHS Number, from the reserved 999
         range), a relative's name and relationship, the facility, the clinician's name
         and title, an alcohol history, a medication line in clinical shorthand, a lab
-        value and the diagnosis, in varied phrasings and date layouts. The note is signed
-        by a doctor (`clinical_notes.NOTE_AUTHOR_ROLE_IDS`), because it ends in a diagnosis. `spans` marks
+        value and the diagnosis, in varied phrasings and date layouts. `spans` marks
         every one of them with its kind, its offsets and whether it is identifying, and
         `text[start:end] == value` holds for every span by construction.
 
@@ -1319,11 +1365,20 @@ class HealthcareProvider(BaseProvider):
         of birth are the patient's, the drug is one of the record's own medication orders
         (or, for a bare `patient()`, one of its medications), the lab value is from the
         record's panel or correlated with its condition, and an assessment appears only
-        for a condition this package scores. Names are generated here, because a
-        patient has none.
+        for a condition this package scores. It is signed by a doctor who would see that
+        patient (`clinical_notes.note_author_roles()`): a GP or a registrar, the
+        consultant of the condition's specialty, a geriatrician for the very old.
 
-        **Adults only**, like `patient_record()`: the note carries an adult dose, an
-        adult reference interval and an alcohol history.
+        **A child gets a shorter note.** Pass a `patient()` under 18 and the note leaves
+        out the lines that quote adult data (`clinical_notes.ADULT_ONLY_NOTE_SLOTS`: the
+        alcohol history, the medication line, the lab value, the assessment), is signed by
+        a paediatrician or a GP, and refers to the child by name, never as "Mr" or "Mrs".
+        Every identifier is still there. With `patient=None` the note is about an adult.
+
+        **Several notes about one patient.** A patient has no name, so the note invents
+        one, and a new NHS Number and record number, every time. To write a series of
+        notes about the same person, pass their identifiers; each is written exactly as
+        given and marked like a generated one.
 
         Args:
             patient: Optional `patient()` or `patient_record()` from this provider.
@@ -1331,61 +1386,80 @@ class HealthcareProvider(BaseProvider):
             reference_date: The date the note is written, which is the date the patient's
                 `age` must be correct on. Defaults to today; pass the same date you
                 generated the patient against if you pinned one.
+            given_name: The patient's given name; invented if None.
+            family_name: The patient's family name; invented if None.
+            nhs_number: The patient's NHS Number, for a locale whose note carries one
+                (English); a test-range number if None.
+            record_number: The patient's hospital record number; eight random digits
+                if None.
 
         Raises:
             ValueError: If the patient's disease is not in this locale's catalogue, its
-                code is not that disease's code, the patient is a child, the patient is
-                not their stated age on the reference date, or a record's labels are not
-                this locale's (a record from another locale's provider).
+                code is not that disease's code, the patient is not their stated age on
+                the reference date, a record's labels are not this locale's (a record from
+                another locale's provider), an identifier passed in is blank, or
+                `nhs_number` is passed to a locale whose note has no NHS Number.
         """
         note_date = reference_date or date.today()
         if patient is None:
             patient = self.patient_record(reference_date=note_date)
         else:
             self._check_note_patient(patient, note_date)
-
+        identifiers = {"given_name": given_name, "family_name": family_name, "nhs_number": nhs_number, "record_number": record_number}
+        for argument, value in identifiers.items():
+            if value is not None and not str(value).strip():
+                raise ValueError(f"{argument} must not be blank")
         language = self.note_language
+        if nhs_number is not None and not any("nhs_number" in template_fields(template) for template in language["templates"]["identity"]):
+            raise ValueError("This locale's note carries no NHS Number; the NHS Number is the English note's identifier")
+
         sex = patient["sex"]
-        given, family = self._given_name(sex), self.generator.last_name()
+        adult = patient["age"] >= ADULT_AGE_RANGE[0]
+        given = self._given_name(sex) if given_name is None else given_name
+        family = self.generator.last_name() if family_name is None else family_name
         kin_id = self._kin_relationship_id(patient["age"])
         kin = KIN_RELATIONSHIPS[kin_id]
         kin_given = self._given_name(kin["sex"])
         kin_family = family if kin["may_share_family_name"] and self.random_int(0, 1) else self.generator.last_name()
         clinician_sex = self._sex_argument(None)
         clinician_given, clinician_family = self._given_name(clinician_sex), self.generator.last_name()
-        units = self.alcohol_units_per_week()
-        order = self._note_medication_order(patient)
-        lab = self._note_lab_result(patient)
-        assessment = self._note_assessment(patient)
+        author_role = self.random_element(note_author_roles(patient["icd10"], patient["age"], ADULT_AGE_RANGE[0]))
+        references = language["patient_references"][sex]
+        if not adult:
+            # A child is not "Mr Smith": keep the references that carry the given name.
+            references = tuple(reference for reference in references if "given" in template_fields(reference))
 
         fragments: dict[str, Fragment] = {
             "facility": leaf("facility", self.healthcare_facility_name()),
             "note_date": leaf("note_date", self._format_date(note_date)),
             "patient_name": self._name_fragment(language["full_name"], "patient", given, family),
-            "patient_ref": self._name_fragment(self.random_element(language["patient_references"][sex]), "patient", given, family),
+            "patient_ref": self._name_fragment(self.random_element(references), "patient", given, family),
             "dob": leaf("date_of_birth", self._format_date(patient["date_of_birth"])),
-            "nhs_number": leaf("nhs_number", self.nhs_number()),
-            "record_number": leaf("record_number", str(self.random_int(*RECORD_NUMBER_RANGE))),
+            "nhs_number": leaf("nhs_number", self.nhs_number() if nhs_number is None else nhs_number),
+            "record_number": leaf("record_number", str(self.random_int(*RECORD_NUMBER_RANGE)) if record_number is None else str(record_number)),
             "age": leaf("age", str(patient["age"])),
             "symptom": leaf("symptom", self.random_element(patient["symptoms"])),
             "kin_name": self._name_fragment(language["full_name"], "kin", kin_given, kin_family),
             "kin_relationship": leaf("kin_relationship", self.next_of_kin_relationships[kin_id]),
-            "alcohol_units": leaf("alcohol_units", str(units)),
-            "alcohol_grams": leaf("alcohol_grams", str(round(units * ALCOHOL_UNIT_GRAMS))),
-            "alcohol_category": leaf("alcohol_category", self.alcohol_intake_category(units)),
-            "lab_line": self._lab_fragment(lab),
             "diagnosis": leaf("diagnosis", patient["disease"]),
             "icd10": leaf("icd10", patient["icd10"]),
             "clinician_name": self._name_fragment(language["full_name"], "clinician", clinician_given, clinician_family),
-            "job_title": leaf("job_title", self.medical_job_title(role=self.random_element(NOTE_AUTHOR_ROLE_IDS), sex=clinician_sex)),
+            "job_title": leaf("job_title", self.medical_job_title(role=author_role, sex=clinician_sex)),
         }
-        chosen = {"header", "identity", "kin", "presentation", "alcohol" if units else "alcohol_none", "lab", "impression", "signature"}
-        if order is not None:
-            fragments["medication_line"] = self._medication_fragment(order)
-            chosen.add(f"medication_{self._label_id(order['status'], 'medication_status_')}")
-        if assessment is not None:
-            fragments["assessment_line"] = self._assessment_fragment(assessment)
-            chosen.add("assessment")
+        chosen = {"header", "identity", "kin", "presentation", "impression", "signature"}
+        if adult:
+            units = self.alcohol_units_per_week()
+            order = self._note_medication_order(patient)
+            assessment = self._note_assessment(patient)
+            fragments.update(self._alcohol_fragments(units))
+            fragments["lab_line"] = self._lab_fragment(self._note_lab_result(patient))
+            chosen |= {"alcohol" if units else "alcohol_none", "lab"}
+            if order is not None:
+                fragments["medication_line"] = self._medication_fragment(order)
+                chosen.add(f"medication_{self._label_id(order['status'], 'medication_status_')}")
+            if assessment is not None:
+                fragments["assessment_line"] = self._assessment_fragment(assessment)
+                chosen.add("assessment")
 
         templates = language["templates"]
         note = join([render(self.random_element(templates[slot]), fragments) for slot in NOTE_SLOTS if slot in chosen], "\n")

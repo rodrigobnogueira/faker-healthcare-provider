@@ -159,6 +159,8 @@ fails CI.
 | `next_of_kin_relationship()` | Daughter, Husband, Carer |
 | `healthcare_facility_name()` | Kestrelford General Hospital *(fictional, from a screened list)* |
 | `healthcare_facility()` | {'name': 'Klinikum Tannwalde', 'address': 'Erlenweg 4\n34567 Tannwalde'} |
+| `healthcare_facility_address()` | 'Rookstead Mental Health Unit\n974 Eaton Key Apt. 752\nRookstead\n80575' |
+| `alcohol_history()` | Alcohol: 14 units/week (Low risk) *(the note's phrasings, on their own)* |
 | `clinical_note()` | A free-text note plus the exact span of every identifier in it |
 
 `generic_drug()` draws only from drug substances. Treatments that are not drugs —
@@ -354,16 +356,16 @@ fake.seed_instance(7)
 record = fake.patient_record(disease='Depression', reference_date=date(2026, 6, 15))
 note = fake.clinical_note(patient=record, reference_date=date(2026, 6, 15))
 print(note['text'])
-# 2026-06-15: seen in clinic at Elderwyke General Hospital
-# Patient: Justin Montgomery (DOB: 30/07/2003; NHS No: 999 948 7572; MRN: 48646352)
+# 15/06/2026: seen in clinic at Fernhallow Mental Health Unit
+# Patient: Justin Montgomery (DOB: 2003-07-30; NHS No: 999 319 4875; MRN: 56100526)
 # Attended with Michael Patterson (Partner).
-# Justin Montgomery (22) - main concern: Loss of Appetite.
-# Alcohol: 5 units/week (Low risk).
+# Justin Montgomery (22) - main concern: Insomnia.
+# Alcohol: 10 units/week (Low risk).
 # Past medication: Duloxetine 60 mg PO OD.
-# Recent results: C-Reactive Protein (CRP) 3 mg/L.
+# Recent results: White Blood Cell Count 4.6 x10^9/L.
 # Scores: PHQ-9 14/27 (Moderate).
 # Working diagnosis: Depression [F32.9].
-# Julie Mclean, Consultant Cardiologist
+# Julie Mclean, Specialty Registrar
 
 for span in note['spans']:
     assert note['text'][span['start']:span['end']] == span['value']
@@ -375,6 +377,24 @@ fake.medical_job_title(role='consultant_psychiatrist')  # 'Consultant Psychiatri
 fake.next_of_kin_relationship(patient_age=80)           # 'Son' (never 'Mother' at 80)
 fake.healthcare_facility()
 # {'name': 'Rookstead Mental Health Unit', 'address': '797 Mary Groves Suite 104\nRookstead\n85321'}
+
+# Several notes about one patient: pass the identifiers your own records hold.
+nhs = fake.nhs_number()
+notes = [
+    fake.clinical_note(patient=record, reference_date=date(2026, 6, 15), given_name='Ada', family_name='Lovelace', nhs_number=nhs, record_number='55501234')
+    for _ in range(3)
+]
+assert all(nhs in each['text'] for each in notes)
+
+# A child gets a note without the adult-only lines.
+child = fake.patient(disease='Croup', reference_date=date(2026, 6, 15))
+print(fake.clinical_note(patient=child, reference_date=date(2026, 6, 15))['text'])
+# Clinic note, Elderwyke Mental Health Unit, 15/06/2026
+# Re: Joann Dunn, DOB 09/09/2025, NHS number 999 233 0791, hospital no. 34473646
+# Attended with Robert Dunn (Father).
+# Joann Dunn (0) - main concern: Barking Cough.
+# Working diagnosis: Croup [J05.0].
+# Signed: Victoria Vega (General Practitioner)
 ```
 
 - **Spans are exact by construction.** Each value is rendered into the text by a renderer
@@ -387,8 +407,18 @@ fake.healthcare_facility()
   of birth are the record's; the drug is one of the record's own medication orders, the lab
   value comes from its panel (an abnormal one when there is one), and a score appears only
   for a condition this package scores. Pass a `patient()` or `patient_record()`, or let the
-  method generate a record. It is **adults only**, like `patient_record()`, and refuses a
-  patient who is not their stated age on `reference_date`.
+  method generate a record. It refuses a patient who is not their stated age on
+  `reference_date`.
+- **Signed by someone who would see the patient**: a GP or a specialty registrar, the
+  consultant of the condition's specialty (psychiatry for chapter F, neurology for G,
+  cardiology for I), and a geriatrician from 75.
+- **Children get a shorter note.** For a patient under 18 the note leaves out the alcohol
+  history, the medication line, the lab value and the assessment, which all quote adult
+  data, refers to the child by name rather than "Mr" or "Mrs", and is signed by a
+  paediatrician or a GP. Every identifier is still in it.
+- **Several notes about one patient.** `given_name=`, `family_name=`, `nhs_number=` and
+  `record_number=` write your patient's identifiers into the note exactly as given, so a
+  series of notes can share them; anything not passed is invented per note.
 - **Every locale writes its own note**: the NHS Number only in English, a hospital record
   number everywhere, the country's date layouts and decimal separator, and its own
   prescribing shorthand — `BD`/`nocte` in English, `1-0-1` in German, `cada 12 h` in
@@ -396,7 +426,8 @@ fake.healthcare_facility()
   because the UK unit (8 g) is not the standard drink anywhere else.
 - **Facility names are fictional and come from a screened list**, never from Faker's city
   provider (which returns real cities in several locales). `healthcare_facility()` puts the
-  address in the facility's own fictional town.
+  address in the facility's own fictional town; `healthcare_facility_address()` returns the
+  name and address as one letterhead-style block.
 
 ## Locale-Specific Features
 
@@ -436,7 +467,7 @@ All data generated by this provider is **synthetic test data** for development a
 
 - **Reference intervals are not a laboratory's reference intervals.** The ranges in `clinical_values.py` are round adult values from widely published references, chosen so generated records look plausible. Real intervals vary by assay, analyser, population, sex, age and pregnancy, and every real report carries its own. Never interpret a generated value against them.
 
-- **Facility names are curated fictional names**, drawn from a fixed list per locale (`facility_names.py`, written by `scripts/generate_facility_names.py`): a few invented place names crossed with that country's facility patterns. Each place name was screened on **2026-12-12** against an append-only denylist and against every place name Faker's address providers ship, and read in an **LLM reading pass**. **No register of real facilities was searched** (NHS ODS, CNES, FINESS and the like) and no gazetteer of small towns, so a place name may be a real village somewhere; the claim is only that the facility names are not known real facilities. Reports of a collision are welcome and land in the denylist.
+- **Facility names are curated fictional names**, drawn from a fixed list per locale (`facility_names.py`, written by `scripts/generate_facility_names.py`): a few invented place names crossed with that country's facility patterns. Each place name was screened on **2026-12-12** against an append-only denylist and against every place name Faker's address providers ship, and read in an **LLM reading pass**. The same day every place name was searched in **OpenStreetMap** for its country, and the English ones in the **NHS Organisation Data Service**; eleven found as real settlements were replaced and went into the denylist. The other national registers (CNES, FINESS, the Spanish and German hospital catalogues, a Chinese registry) were not searched. Reports of a collision are welcome and land in the denylist.
 
 - **Diagnoses & ICD-10 codes** are drawn from real classifications so records look realistic. Granular codes are **ICD-10-CM** (produced by CDC/NCHS and distributed free by the U.S. government); base codes are **WHO ICD-10**, © World Health Organization, used under [**CC BY-ND 3.0 IGO**](https://creativecommons.org/licenses/by-nd/3.0/igo/) — reproduced verbatim, with attribution.
 - **Generic drug names** are real non-proprietary names: the WHO **International Nonproprietary Name (INN)**, which WHO formally places in the public domain, or the name adopted in that locale's clinical use where it differs (the English catalogue uses *Acetaminophen* and *Albuterol*, the US-adopted names for INN paracetamol and salbutamol).

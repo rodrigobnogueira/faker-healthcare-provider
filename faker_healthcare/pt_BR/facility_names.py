@@ -11,10 +11,10 @@ screens in that script (an append-only denylist, the place names Faker's address
 providers ship) and was read on 2026-12-12 in an LLM reading pass for whether it is a
 real town or a real facility's name.
 
-No register of real facilities was searched and no gazetteer of small towns, so a
-place name may be a real village somewhere; the claim is only that these facility
-names are not known real facilities. TODO: check them against the national facility
-register. A collision report is welcome and lands in FACILITY_PLACE_DENYLIST.
+On 2026-12-12 the place names were also searched in OpenStreetMap for this country,
+and the English ones in the NHS Organisation Data Service; names found as real
+settlements were dropped. Other national facility registers were not searched. A
+collision report is welcome and lands in FACILITY_PLACE_DENYLIST.
 """
 
 FACILITIES: tuple[tuple[str, str], ...] = (

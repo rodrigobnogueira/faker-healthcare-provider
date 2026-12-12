@@ -24,6 +24,7 @@ from faker import Faker
 
 from faker_healthcare import HealthcareProvider
 from faker_healthcare.clinical_notes import (
+    ADULT_ONLY_NOTE_SLOTS,
     DATE_FIELDS,
     FACILITY_ADDRESS_FIELDS,
     IDENTIFYING_SPAN_KINDS,
@@ -40,6 +41,7 @@ from faker_healthcare.clinical_notes import (
     Fragment,
     join,
     leaf,
+    note_author_roles,
     plain,
     render,
     template_fields,
@@ -232,8 +234,28 @@ class TestMedicalJobTitles:
 
     def test_note_authors_are_doctors(self) -> None:
         assert set(NOTE_AUTHOR_ROLE_IDS) < set(JOB_ROLE_IDS)
-        assert "consultant_psychiatrist" in NOTE_AUTHOR_ROLE_IDS
-        assert "staff_nurse" not in NOTE_AUTHOR_ROLE_IDS and "consultant_paediatrician" not in NOTE_AUTHOR_ROLE_IDS, "notes are adults only and signed by a doctor"
+        doctors = {"general_practitioner", "specialty_registrar"} | {role for role in JOB_ROLE_IDS if role.startswith("consultant_")}
+        assert set(NOTE_AUTHOR_ROLE_IDS) <= doctors, "a note ends in a diagnosis, so a doctor signs it"
+
+    @pytest.mark.parametrize(
+        ("icd10", "age", "expected"),
+        [
+            ("F32.9", 40, {"general_practitioner", "specialty_registrar", "consultant_psychiatrist"}),
+            ("I50.9", 60, {"general_practitioner", "specialty_registrar", "consultant_cardiologist"}),
+            ("G40.909", 30, {"general_practitioner", "specialty_registrar", "consultant_neurologist"}),
+            ("E11.9", 50, {"general_practitioner", "specialty_registrar"}),
+            ("E11.9", 74, {"general_practitioner", "specialty_registrar"}),
+            ("E11.9", 75, {"general_practitioner", "specialty_registrar", "consultant_geriatrician"}),
+            ("F03.90", 80, {"general_practitioner", "specialty_registrar", "consultant_psychiatrist", "consultant_geriatrician"}),
+            ("J05.0", 3, {"consultant_paediatrician", "general_practitioner"}),
+            ("F32.9", 17, {"consultant_paediatrician", "general_practitioner"}),
+            ("F32.9", 18, {"general_practitioner", "specialty_registrar", "consultant_psychiatrist"}),
+        ],
+    )
+    def test_the_signer_is_someone_who_would_see_the_patient(self, icd10: str, age: int, expected: set[str]) -> None:
+        roles = note_author_roles(icd10, age, ADULT_AGE_RANGE[0])
+        assert set(roles) == expected and len(roles) == len(expected)
+        assert set(roles) <= set(NOTE_AUTHOR_ROLE_IDS)
 
 
 # --------------------------------------------------------------------------------------
@@ -506,8 +528,8 @@ def _check_against_record(locale: str, note: dict[str, Any], provider: Healthcar
     }
     assert relationship_word in fitting
 
-    doctor_titles = {title for role in NOTE_AUTHOR_ROLE_IDS for title in _job_titles(locale)[role]}
-    assert _values(note, "job_title")[0] in doctor_titles
+    signer_titles = {title for role in note_author_roles(record["icd10"], record["age"], ADULT_AGE_RANGE[0]) for title in _job_titles(locale)[role]}
+    assert _values(note, "job_title")[0] in signer_titles
     assert _values(note, "facility")[0] in {name for name, _ in _facilities(locale)}
 
     category = _values(note, "alcohol_category")[0]
@@ -658,6 +680,88 @@ class TestClinicalNotes:
         assert _values(note, "note_date")[0] in _date_renderings("en_US", date.today())
 
 
+class TestNotesAboutAKnownPatient:
+    """A caller with its own patient table writes several notes about one person."""
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_identifiers_passed_in_are_written_and_marked_exactly(self, locale: str) -> None:
+        fake = _fake(locale, seed=21)
+        nhs = {"nhs_number": "999 000 0018"} if locale == "en_US" else {}
+        for _ in range(40):
+            note = fake.clinical_note(reference_date=REFERENCE_DATE, given_name="Zebedee", family_name="Quarrington-Vale", record_number=4_242, **nhs)
+            _check_spans(note)
+            assert set(_values(note, "patient_given_name")) <= {"Zebedee"}
+            assert set(_values(note, "patient_family_name")) == {"Quarrington-Vale"}
+            assert _values(note, "record_number") == ["4242"]
+            assert _values(note, "nhs_number") == (["999 000 0018"] if nhs else [])
+
+    def test_a_series_of_notes_names_the_same_person(self) -> None:
+        fake = _fake("en_US", seed=8)
+        record = fake.patient_record(reference_date=REFERENCE_DATE)
+        identity = {"given_name": "Ada", "family_name": "Pennington", "nhs_number": fake.nhs_number(), "record_number": "55501234"}
+        notes = [fake.clinical_note(patient=record, reference_date=REFERENCE_DATE, **identity) for _ in range(5)]
+        for note in notes:
+            assert _values(note, "patient_family_name")[0] == "Pennington"
+            assert _values(note, "nhs_number") == [identity["nhs_number"]]
+            assert _values(note, "record_number") == ["55501234"]
+            assert _values(note, "diagnosis") == [record["disease"]]
+        assert len({note["text"] for note in notes}) > 1, "the rest of each note still varies"
+
+    def test_a_partial_override_invents_the_rest(self) -> None:
+        note = _fake("en_US", seed=3).clinical_note(reference_date=REFERENCE_DATE, family_name="Okonkwo")
+        assert set(_values(note, "patient_family_name")) == {"Okonkwo"}
+        assert _values(note, "patient_given_name") and _values(note, "patient_given_name")[0] != "Okonkwo"
+        number = _values(note, "nhs_number")[0]
+        assert number.startswith(NHS_TEST_RANGE_PREFIX) and nhs_number_is_valid(number)
+
+
+class TestNotesAboutChildren:
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_locale_can_refer_to_a_child_by_name(self, locale: str) -> None:
+        for sex, references in _language(locale)["patient_references"].items():
+            assert any("given" in template_fields(reference) for reference in references), (locale, sex)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_a_childs_note_keeps_every_identifier_and_no_adult_data(self, locale: str) -> None:
+        fake = _fake(locale, seed=5)
+        provider = _provider(fake)
+        paediatric = [name for name, data in provider.disease_correlations.items() if data["icd10"] in {"J05.0", "J21.9"}]
+        assert paediatric, "the catalogue has early-childhood conditions"
+        language = _language(locale)
+        titled = {reference for sex in ("female", "male") for reference in language["patient_references"][sex] if "given" not in template_fields(reference)}
+        seen_ages = set()
+        for index in range(120):
+            patient = fake.patient(disease=paediatric[index % len(paediatric)], reference_date=REFERENCE_DATE)
+            assert patient["age"] < ADULT_AGE_RANGE[0]
+            seen_ages.add(patient["age"])
+            note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
+            _check_spans(note)
+            kinds = Counter(span["kind"] for span in note["spans"])
+            for kind in ("patient_given_name", "patient_family_name", "date_of_birth", "record_number", "kin_given_name", "kin_relationship", "facility", "note_date", "diagnosis"):
+                assert kinds[kind] >= 1, (locale, kind, note["text"])
+            assert kinds["nhs_number"] == (1 if locale == "en_US" else 0)
+            for kind in ("alcohol_category", "alcohol_units", "alcohol_grams", "medication", "lab_analyte", "lab_value", "assessment_score"):
+                assert kinds[kind] == 0, (locale, kind, note["text"])
+            assert note["text"].count("\n") + 1 == len(NOTE_SLOTS) - len(ADULT_ONLY_NOTE_SLOTS)
+            signers = {title for role in ("consultant_paediatrician", "general_practitioner") for title in _job_titles(locale)[role]}
+            assert _values(note, "job_title")[0] in signers
+            fitting = {_relationships(locale)[key] for key, rule in KIN_RELATIONSHIPS.items() if rule["min_patient_age"] <= patient["age"]}
+            assert _values(note, "kin_relationship")[0] in fitting
+            for reference in titled:
+                prefix = reference.replace("{family}", "").replace("{given}", "").strip()
+                assert not re.search(rf"(^|\W){re.escape(prefix)}\s*{re.escape(_values(note, 'patient_family_name')[0])}", note["text"]) or prefix == "", (prefix, note["text"])
+        assert len(seen_ages) > 1
+
+    def test_an_adolescent_gets_a_childs_note_and_an_adult_does_not(self) -> None:
+        fake = _fake("en_US", seed=2)
+        for age, adult in ((17, False), (18, True)):
+            patient = fake.patient(disease="Depression", reference_date=REFERENCE_DATE)
+            patient["age"] = age
+            patient["date_of_birth"] = date(REFERENCE_DATE.year - age, 1, 1)
+            note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
+            assert bool(_values(note, "alcohol_category")) is adult
+
+
 class TestClinicalNoteErrors:
     def test_unknown_disease_raises(self) -> None:
         fake = _fake("fr_FR", seed=1)
@@ -672,10 +776,22 @@ class TestClinicalNoteErrors:
         with pytest.raises(ValueError, match="ICD-10"):
             fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
 
-    def test_a_child_raises(self) -> None:
+    @pytest.mark.parametrize("argument", ["given_name", "family_name", "nhs_number", "record_number"])
+    @pytest.mark.parametrize("blank", ["", "   "])
+    def test_a_blank_identifier_raises(self, argument: str, blank: str) -> None:
+        with pytest.raises(ValueError, match=f"{argument} must not be blank"):
+            _fake("en_US", seed=1).clinical_note(reference_date=REFERENCE_DATE, **{argument: blank})
+
+    @pytest.mark.parametrize("locale", NON_ENGLISH_LOCALES)
+    def test_an_nhs_number_for_a_note_without_one_raises(self, locale: str) -> None:
+        with pytest.raises(ValueError, match="no NHS Number"):
+            _fake(locale, seed=1).clinical_note(reference_date=REFERENCE_DATE, nhs_number="943 476 5919")
+
+    def test_a_negative_age_raises(self) -> None:
         fake = _fake("en_US", seed=1)
-        patient = fake.patient(disease="Croup", reference_date=REFERENCE_DATE)
-        with pytest.raises(ValueError, match="adults only"):
+        patient = fake.patient(disease="Type 2 Diabetes", reference_date=REFERENCE_DATE)
+        patient["age"] = -1
+        with pytest.raises(ValueError, match="must not be negative"):
             fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
 
     def test_a_patient_who_is_not_their_age_on_the_reference_date_raises(self) -> None:
@@ -710,3 +826,37 @@ class TestClinicalNoteErrors:
         record["lab_panel"] = [{"analyte": "High", "value": 140, "unit": "mmol/L", "reference_low": 135, "reference_high": 145, "flag": "High"}]
         with pytest.raises(ValueError, match="analyte"):
             fake.clinical_note(patient=record, reference_date=REFERENCE_DATE)
+
+
+class TestStandaloneLines:
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_facility_address_is_the_name_over_the_address(self, locale: str) -> None:
+        fake = _fake(locale, seed=12)
+        names = {name: place for name, place in _facilities(locale)}
+        for _ in range(30):
+            name, *address = fake.healthcare_facility_address().split("\n")
+            assert name in names
+            assert names[name] in "\n".join(address), "the address is in the facility's own town"
+            assert address and all(line.strip() for line in address)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_an_alcohol_history_agrees_with_its_units(self, locale: str) -> None:
+        fake = _fake(locale, seed=13)
+        provider = _provider(fake)
+        for units in (0, 1, 14, 35, 80):
+            text = fake.alcohol_history(units=units)
+            assert provider.alcohol_intake_category(units) in text
+            if units:
+                assert str(units) in text or str(round(units * ALCOHOL_UNIT_GRAMS)) in text, text
+        drawn = {fake.alcohol_history() for _ in range(60)}
+        assert len(drawn) > 10 and all("{" not in text for text in drawn)
+
+    def test_a_negative_alcohol_intake_raises(self) -> None:
+        with pytest.raises(ValueError, match="must not be negative"):
+            _fake("en_US", seed=1).alcohol_history(units=-1)
+
+    def test_an_alcohol_history_is_the_line_a_note_writes(self) -> None:
+        fake = _fake("en_US", seed=14)
+        phrasings = _language("en_US")["templates"]
+        line = fake.alcohol_history(units=14)
+        assert any(render(template, _provider(fake)._alcohol_fragments(14)).text == line for template in phrasings["alcohol"])

@@ -32,14 +32,20 @@ consonant, so "Centre hospitalier de {place}" never needs an elision the pattern
 make. Each place name was then read, on REVIEW_DATE, for whether it is a real town, a
 real hospital's name, or one letter from either.
 
-That reading was an LLM reading pass. **No register of real facilities was searched** —
-not the NHS Organisation Data Service, the Spanish Catálogo Nacional de Hospitales, the
-Brazilian CNES, the French FINESS, the German Krankenhausverzeichnis, nor any Chinese
-registry — and no gazetteer was searched for small towns, so a place name here may well
-be a real village somewhere. The claim is narrower: the facility *names* are not known
-real facilities. TODO: run each locale's names against that country's facility register
-and record the result here; until then the generated modules say that no register was
-searched. Reports of a collision are welcome and land in FACILITY_PLACE_DENYLIST.
+That reading was an LLM reading pass. On REVIEW_DATE every place name was then searched:
+
+- **English:** the NHS Organisation Data Service (the ORD API's organisation-name
+  search, which covers trusts, hospitals, practices and other NHS sites). No match.
+- **Every locale:** OpenStreetMap through Nominatim, restricted to that country (gb, es,
+  br, fr, de, cn). A place name found as a settlement of that exact name (a town,
+  village, hamlet, lieu-dit, locality or residential quarter) was dropped and went into
+  FACILITY_PLACE_DENYLIST. A street, stream, bus stop or business of the same name was
+  not reason enough, nor a different Chinese name sharing characters.
+
+The national facility registers other than the NHS's (the Spanish Catálogo Nacional de
+Hospitales, the Brazilian CNES, the French FINESS, the German Krankenhausverzeichnis, a
+Chinese registry) were not searched; OpenStreetMap maps most hospitals, but not all.
+Reports of a collision are welcome and land in FACILITY_PLACE_DENYLIST.
 """
 
 from __future__ import annotations
@@ -153,6 +159,19 @@ FACILITY_PLACE_DENYLIST: tuple[str, ...] = (
     "云溪",  # a real district (Yueyang, Hunan)
     "清澜",  # a real town (Wenchang, Hainan)
     "松江",  # a real district (Shanghai)
+    # 2026-12-12 register and gazetteer search: shipped names found as real settlements.
+    "Valdeoliva",  # real hamlets and localities (Madrid, Guadalajara, Zaragoza, Huelva)
+    "Fontclair",  # a real hamlet (Tence, Haute-Loire)
+    "Montaurel",  # a real lieu-dit (Compolibat, Aveyron)
+    "Tournelune",  # a real lieu-dit and stream (Sonzay, Indre-et-Loire)
+    "Ventaurel",  # a real lieu-dit (Saint-Daunès, Lot)
+    "Erlenbrück",  # Erlenbruck is a real hamlet (Hinterzarten, Baden-Württemberg)
+    "Lärchental",  # a real residential quarter (Flöha, Saxony)
+    "Moosbrunnen",  # a real locality (Straubenhardt, Baden-Württemberg)
+    "松岚",  # a real locality (Laishan, Yantai, Shandong)
+    "岚川",  # a real village (Yuexi, Anqing, Anhui)
+    "槐溪",  # a real village (Yuanzhou, Yichun, Jiangxi)
+    "Corbelune",  # a candidate replacement; a real locality (Loiret)
 )
 
 
@@ -182,9 +201,9 @@ REVIEWED_PLACES: dict[str, tuple[str, ...]] = {
         "Navaclara",
         "Peñaserena",
         "Riolargo",
+        "Robledalba",
         "Sotoalbar",
         "Torrealisa",
-        "Valdeoliva",
         "Villacendra",
     ),
     "pt_BR": (
@@ -199,38 +218,38 @@ REVIEWED_PLACES: dict[str, tuple[str, ...]] = {
         "Várzea Mansa",
     ),
     "fr_FR": (
+        "Brivaudel",
         "Brumesson",
         "Castelbrune",
-        "Fontclair",
-        "Montaurel",
+        "Clairbussac",
+        "Galmerac",
         "Pradelune",
         "Rochefleur",
         "Sauvelieu",
-        "Tournelune",
+        "Sermonval",
         "Valmorin",
-        "Ventaurel",
     ),
     "de_DE": (
         "Ahornstedt",
         "Birkenstedt",
-        "Erlenbrück",
+        "Ebereschenfeld",
         "Eschenhain",
+        "Espenhagen",
         "Holunderbach",
+        "Ilmenhagen",
         "Kiefernfelde",
-        "Lärchental",
-        "Moosbrunnen",
         "Tannwalde",
         "Ulmenrode",
     ),
     "zh_CN": (
-        "松岚",
         "桐泽",
-        "岚川",
         "柏汀",
         "枫澜",
-        "槐溪",
         "竹汀",
         "杉渚",
+        "苓汀",
+        "檀澜",
+        "柚岚",
     ),
 }
 
@@ -308,10 +327,10 @@ def render(locale: str, pairs: list[tuple[str, str]]) -> str:
         "screens in that script (an append-only denylist, the place names Faker's address\n"
         f"providers ship) and was read on {REVIEW_DATE} in an LLM reading pass for whether it is a\n"
         "real town or a real facility's name.\n\n"
-        "No register of real facilities was searched and no gazetteer of small towns, so a\n"
-        "place name may be a real village somewhere; the claim is only that these facility\n"
-        "names are not known real facilities. TODO: check them against the national facility\n"
-        "register. A collision report is welcome and lands in FACILITY_PLACE_DENYLIST.\n"
+        f"On {REVIEW_DATE} the place names were also searched in OpenStreetMap for this country,\n"
+        "and the English ones in the NHS Organisation Data Service; names found as real\n"
+        "settlements were dropped. Other national facility registers were not searched. A\n"
+        "collision report is welcome and lands in FACILITY_PLACE_DENYLIST.\n"
     )
     body = "".join(f'    ("{name}", "{place}"),\n' for name, place in pairs)
     return f'"""{doc}"""\n\nFACILITIES: tuple[tuple[str, str], ...] = (\n{body})\n'

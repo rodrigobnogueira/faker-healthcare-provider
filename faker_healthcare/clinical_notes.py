@@ -42,8 +42,11 @@ from .types import KinRelationship
 
 
 __all__ = [
+    "ADULT_ONLY_NOTE_SLOTS",
     "DATE_FIELDS",
     "FACILITY_ADDRESS_FIELDS",
+    "GENERALIST_ROLE_IDS",
+    "GERIATRIC_AGE",
     "IDENTIFYING_SPAN_KINDS",
     "JOB_ROLE_IDS",
     "KIN_RELATIONSHIPS",
@@ -53,11 +56,14 @@ __all__ = [
     "NOTE_SLOTS",
     "NOTE_SLOT_FIELDS",
     "OPTIONAL_NOTE_SLOTS",
+    "PAEDIATRIC_AUTHOR_ROLE_IDS",
     "RECORD_NUMBER_RANGE",
     "SPAN_KINDS",
+    "SPECIALIST_BY_ICD10_CHAPTER",
     "Fragment",
     "join",
     "leaf",
+    "note_author_roles",
     "plain",
     "render",
     "template_fields",
@@ -99,15 +105,34 @@ JOB_ROLE_IDS: tuple[str, ...] = (
     "radiographer",
 )
 
-# The roles that sign a note `clinical_note()` writes. The note ends with a diagnosis
-# and a prescribing decision, so it is signed by a doctor; and notes are adults only, so
-# not by a paediatrician. The signer is not matched to the patient's specialty (a
-# cardiologist may sign a depression note), because the specialty strings are
-# translated per locale and nothing locale-neutral maps a condition to a role yet.
-NOTE_AUTHOR_ROLE_IDS: tuple[str, ...] = tuple(role for role in JOB_ROLE_IDS if role.startswith("consultant_") and role != "consultant_paediatrician") + (
-    "specialty_registrar",
-    "general_practitioner",
+# Who signs a note `clinical_note()` writes. The note ends with a diagnosis and a
+# prescribing decision, so it is signed by a doctor, and by one who would see that
+# patient: a GP or a doctor in specialty training for anyone, plus the consultant whose
+# specialty the condition belongs to, plus a geriatrician from GERIATRIC_AGE. A child is
+# seen by a paediatrician or a GP. The condition is matched by its ICD-10 chapter, because
+# the specialty strings are translated per locale and the codes are not; a chapter not
+# listed here has no consultant among JOB_ROLE_IDS that a reader would expect to sign it.
+GENERALIST_ROLE_IDS: tuple[str, ...] = ("general_practitioner", "specialty_registrar")
+SPECIALIST_BY_ICD10_CHAPTER: dict[str, str] = {
+    "F": "consultant_psychiatrist",
+    "G": "consultant_neurologist",
+    "I": "consultant_cardiologist",
+}
+GERIATRIC_AGE = 75
+PAEDIATRIC_AUTHOR_ROLE_IDS: tuple[str, ...] = ("consultant_paediatrician", "general_practitioner")
+
+# Every role note_author_roles() can return.
+NOTE_AUTHOR_ROLE_IDS: tuple[str, ...] = tuple(
+    role for role in JOB_ROLE_IDS if role in {*GENERALIST_ROLE_IDS, *SPECIALIST_BY_ICD10_CHAPTER.values(), "consultant_geriatrician", *PAEDIATRIC_AUTHOR_ROLE_IDS}
 )
+
+
+def note_author_roles(icd10: str, age: int, adult_age: int) -> tuple[str, ...]:
+    """The roles that may sign a note about a patient of this age with this condition."""
+    if age < adult_age:
+        return PAEDIATRIC_AUTHOR_ROLE_IDS
+    specialist = SPECIALIST_BY_ICD10_CHAPTER.get(icd10[:1])
+    return GENERALIST_ROLE_IDS + ((specialist,) if specialist else ()) + (("consultant_geriatrician",) if age >= GERIATRIC_AGE else ())
 
 
 # --------------------------------------------------------------------------------------
@@ -164,6 +189,12 @@ NOTE_SLOTS: tuple[str, ...] = (
 )
 
 OPTIONAL_NOTE_SLOTS: frozenset[str] = frozenset({"medication_current", "medication_past", "medication_future", "assessment"})
+
+# The slots a note about a child leaves out. Each of them quotes adult data: an alcohol
+# history, an adult dose, an adult reference interval, an instrument validated in adults.
+# What is left (who, when, where, the relative who came, the complaint, the diagnosis and
+# the signature) is every identifier, which is what a de-identification test needs.
+ADULT_ONLY_NOTE_SLOTS: frozenset[str] = frozenset({"alcohol", "alcohol_none", "medication_current", "medication_past", "medication_future", "lab", "assessment"})
 
 # Per slot: (placeholders every phrasing must use, placeholders a phrasing may also use).
 # `nhs_number` is optional on the identity line because only the English note carries
