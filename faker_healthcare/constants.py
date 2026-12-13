@@ -443,36 +443,37 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
 )
 
 # Clinical staff job titles, by locale-neutral role ID (faker_healthcare.clinical_notes.JOB_ROLE_IDS).
-# Each value is a (female, male) pair, because most of the six languages inflect a
-# title for the holder's sex; in English the two are the same. These are NHS titles
+# Each value is a (female, male, neutral) triple, because most of the six languages inflect
+# a title for the holder's sex, and the neutral form is what `medical_job_title(sex="x")`
+# returns; in English the three are the same. These are NHS titles
 # and grades, like the NHS Number this package generates, so the spelling is British
 # (Anaesthetist, Paediatrician) even though the clinical catalogue is US English: a
 # grade is a proper title, and it is spelled the way the health service spells it.
 # Every locale defines the same keys (tests/test_notes.py).
-MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
-    "consultant_psychiatrist": ("Consultant Psychiatrist", "Consultant Psychiatrist"),
-    "consultant_cardiologist": ("Consultant Cardiologist", "Consultant Cardiologist"),
-    "consultant_neurologist": ("Consultant Neurologist", "Consultant Neurologist"),
-    "consultant_general_surgeon": ("Consultant General Surgeon", "Consultant General Surgeon"),
-    "consultant_anaesthetist": ("Consultant Anaesthetist", "Consultant Anaesthetist"),
-    "consultant_geriatrician": ("Consultant Geriatrician", "Consultant Geriatrician"),
-    "consultant_paediatrician": ("Consultant Paediatrician", "Consultant Paediatrician"),
-    "consultant_emergency_medicine": ("Consultant in Emergency Medicine", "Consultant in Emergency Medicine"),
-    "specialty_registrar": ("Specialty Registrar", "Specialty Registrar"),
-    "general_practitioner": ("General Practitioner", "General Practitioner"),
-    "staff_nurse": ("Staff Nurse", "Staff Nurse"),
-    "ward_manager": ("Ward Manager", "Ward Manager"),
-    "clinical_nurse_specialist": ("Clinical Nurse Specialist", "Clinical Nurse Specialist"),
-    "mental_health_nurse": ("Community Mental Health Nurse", "Community Mental Health Nurse"),
-    "midwife": ("Midwife", "Midwife"),
-    "healthcare_assistant": ("Healthcare Assistant", "Healthcare Assistant"),
-    "physiotherapist": ("Physiotherapist", "Physiotherapist"),
-    "occupational_therapist": ("Occupational Therapist", "Occupational Therapist"),
-    "clinical_psychologist": ("Clinical Psychologist", "Clinical Psychologist"),
-    "pharmacist": ("Clinical Pharmacist", "Clinical Pharmacist"),
-    "dietitian": ("Dietitian", "Dietitian"),
-    "speech_and_language_therapist": ("Speech and Language Therapist", "Speech and Language Therapist"),
-    "radiographer": ("Diagnostic Radiographer", "Diagnostic Radiographer"),
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str, str]] = {
+    "consultant_psychiatrist": ("Consultant Psychiatrist", "Consultant Psychiatrist", "Consultant Psychiatrist"),
+    "consultant_cardiologist": ("Consultant Cardiologist", "Consultant Cardiologist", "Consultant Cardiologist"),
+    "consultant_neurologist": ("Consultant Neurologist", "Consultant Neurologist", "Consultant Neurologist"),
+    "consultant_general_surgeon": ("Consultant General Surgeon", "Consultant General Surgeon", "Consultant General Surgeon"),
+    "consultant_anaesthetist": ("Consultant Anaesthetist", "Consultant Anaesthetist", "Consultant Anaesthetist"),
+    "consultant_geriatrician": ("Consultant Geriatrician", "Consultant Geriatrician", "Consultant Geriatrician"),
+    "consultant_paediatrician": ("Consultant Paediatrician", "Consultant Paediatrician", "Consultant Paediatrician"),
+    "consultant_emergency_medicine": ("Consultant in Emergency Medicine", "Consultant in Emergency Medicine", "Consultant in Emergency Medicine"),
+    "specialty_registrar": ("Specialty Registrar", "Specialty Registrar", "Specialty Registrar"),
+    "general_practitioner": ("General Practitioner", "General Practitioner", "General Practitioner"),
+    "staff_nurse": ("Staff Nurse", "Staff Nurse", "Staff Nurse"),
+    "ward_manager": ("Ward Manager", "Ward Manager", "Ward Manager"),
+    "clinical_nurse_specialist": ("Clinical Nurse Specialist", "Clinical Nurse Specialist", "Clinical Nurse Specialist"),
+    "mental_health_nurse": ("Community Mental Health Nurse", "Community Mental Health Nurse", "Community Mental Health Nurse"),
+    "midwife": ("Midwife", "Midwife", "Midwife"),
+    "healthcare_assistant": ("Healthcare Assistant", "Healthcare Assistant", "Healthcare Assistant"),
+    "physiotherapist": ("Physiotherapist", "Physiotherapist", "Physiotherapist"),
+    "occupational_therapist": ("Occupational Therapist", "Occupational Therapist", "Occupational Therapist"),
+    "clinical_psychologist": ("Clinical Psychologist", "Clinical Psychologist", "Clinical Psychologist"),
+    "pharmacist": ("Clinical Pharmacist", "Clinical Pharmacist", "Clinical Pharmacist"),
+    "dietitian": ("Dietitian", "Dietitian", "Dietitian"),
+    "speech_and_language_therapist": ("Speech and Language Therapist", "Speech and Language Therapist", "Speech and Language Therapist"),
+    "radiographer": ("Diagnostic Radiographer", "Diagnostic Radiographer", "Diagnostic Radiographer"),
 }
 
 # Next-of-kin relationship words, by locale-neutral relationship ID

@@ -81,6 +81,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{given} {family}", "Sra. {family}", "{given}"),
         "male": ("{given} {family}", "Sr. {family}", "{given}"),
+        "x": ("{given} {family}", "Paciente {given} {family}", "{given}"),
     },
     "month_names": ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"),
     "date_formats": ("{dd}/{mm}/{yyyy}", "{d} de {month} de {yyyy}", "{dd}-{mm}-{yyyy}"),
@@ -108,5 +109,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit} ({flag})",
     "assessment_line": "{instrument} {score}/{max_score} ({severity})",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "lpm", "breaths/min": "rpm", "°C": "°C", "%": "%"},
     "facility_address": "{street_address}\n{postcode} {place}",
+    "padding_templates": {
+        "history": (
+            "Refiere además: {symptom}.",
+            "{patient_ref} describe en las últimas semanas: {symptom}.",
+            "Anamnesis ampliada: {symptom}, persistente.",
+            "A la anamnesis dirigida: {symptom}.",
+        ),
+        "observation": (
+            "Constantes: {vital_line}.",
+            "Exploración física: {vital_line}.",
+            "Registro en consulta: {vital_line}.",
+            "Nueva toma: {vital_line}.",
+        ),
+        "plan": (
+            "Se explica el diagnóstico de {diagnosis} y se resuelven dudas.",
+            "{patient_ref} comprende y acepta el plan.",
+            "Se indica reconsultar si empeora el síntoma referido ({symptom}).",
+            "Se entrega información por escrito sobre {diagnosis}.",
+            "Revisar el tratamiento de {diagnosis} en la próxima consulta.",
+        ),
+        "follow_up": (
+            "Revisión en consultas externas en seis semanas.",
+            "Nueva cita en tres meses, antes si precisa.",
+            "Se remite informe a su médico de atención primaria.",
+            "No se solicitan nuevas pruebas por el momento.",
+        ),
+    },
 }

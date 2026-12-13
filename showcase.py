@@ -11,6 +11,7 @@ from faker import Faker
 from faker.providers import BaseProvider
 
 from faker_healthcare import HealthcareProvider
+from faker_healthcare.clinical_notes import word_count
 
 
 fake = Faker()
@@ -182,6 +183,11 @@ def showcase_records() -> None:
         patient = fake.patient(disease=disease)
         print(f"  • {disease:<18} {patient['sex']:<7} age {patient['age']:<4} born {patient['date_of_birth']}")
 
+    print_subheader("Sex 'x', Opt-In (never drawn by default; a sex lock excludes it)")
+    for _ in range(3):
+        patient = fake.patient(sex="x")
+        print(f"  • {patient['disease']:<28} {patient['sex']:<7} age {patient['age']}")
+
     print_subheader("Skewed But Not Locked (1000 draws each, against a sourced weighting)")
     for disease in ("Breast Cancer", "Gout", "Cystic Fibrosis", "Congenital Heart Disease"):
         patients = [fake.patient(disease=disease) for _ in range(1000)]
@@ -233,6 +239,12 @@ def showcase_notes() -> None:
     for span in note["spans"]:
         marker = "scrub" if span["identifying"] else "keep "
         print(f"  • [{marker}] {span['kind']:<22} {span['start']:>4}-{span['end']:<4} {span['value']}")
+
+    print_subheader("A Note About a Patient of Sex 'x', Padded to 150 Words")
+    note = fake.clinical_note(sex="x", min_words=150)
+    print()
+    print(note["text"])
+    print(f"\n  ({word_count(note['text'])} words, {len(note['spans'])} spans)")
 
 
 def showcase_patient_scenarios() -> None:

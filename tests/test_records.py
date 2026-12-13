@@ -30,6 +30,7 @@ from faker_healthcare.clinical_values import (
     BODY_PROFILES,
     DEMOGRAPHIC_CONSTRAINTS,
     PATIENT_AGE_RANGE,
+    SEX_IDS,
     SEXES,
     age_bands_for,
     declared_age_range,
@@ -469,6 +470,103 @@ class TestDemographicConstraints:
     def test_unknown_disease_raises(self, faker: Faker) -> None:
         with pytest.raises(ValueError, match="Not A Disease"):
             faker.patient(disease="Not A Disease")
+
+
+SEX_LOCKED = sorted((code, constraint["sex"]) for code, constraint in DEMOGRAPHIC_CONSTRAINTS.items() if "sex" in constraint)
+
+
+class TestRequestedSex:
+    """`sex=` on `patient()` and `patient_record()`, and the opt-in third sex `'x'`.
+
+    CRATE generates patients recorded as neither male nor female (about 0.4% of them), so
+    a caller can ask for one. A default draw never produces it: users pin seeds, and the
+    seeded output of a default call is pinned in `test_seeded_output.py`.
+    """
+
+    def test_the_sex_ids_are_the_two_drawn_by_default_plus_x(self) -> None:
+        assert SEXES == ("male", "female")
+        assert SEX_IDS == ("male", "female", "x")
+
+    def test_a_default_draw_never_produces_x(self, faker: Faker) -> None:
+        faker.seed_instance(310)
+        assert {faker.patient()["sex"] for _ in range(3000)} == {"male", "female"}
+        assert {faker.patient_record()["sex"] for _ in range(300)} == {"male", "female"}
+
+    @pytest.mark.parametrize("requested,expected", [("x", "x"), ("X", "x"), ("female", "female"), ("MALE", "male")])
+    def test_a_requested_sex_is_honoured_case_insensitively(self, faker: Faker, requested: str, expected: str) -> None:
+        faker.seed_instance(311)
+        for _ in range(300):
+            patient = faker.patient(sex=requested)
+            assert patient["sex"] == expected
+            assert satisfies_demographics(patient["icd10"], patient["sex"], patient["age"]), patient
+        for _ in range(40):
+            record = faker.patient_record(sex=requested)
+            assert record["sex"] == expected and record["age"] >= ADULT_AGE_RANGE[0]
+            assert satisfies_demographics(record["icd10"], record["sex"], record["age"]), record
+
+    def test_an_x_patient_never_draws_a_sex_locked_condition(self, faker: Faker) -> None:
+        locked = {code for code, _ in SEX_LOCKED}
+        faker.seed_instance(312)
+        assert not {faker.patient(sex="x")["icd10"] for _ in range(3000)} & locked
+
+    def test_a_requested_sex_still_reaches_every_condition_it_may_have(self, faker: Faker) -> None:
+        """Restricting the draw to what the sex allows must not restrict it any further."""
+        faker.seed_instance(313)
+        allowed = {code for code in DISEASE_FOR_CODE if DEMOGRAPHIC_CONSTRAINTS.get(code, {}).get("sex", "female") == "female"}
+        assert {faker.patient(sex="female")["icd10"] for _ in range(6000)} == allowed
+
+    @pytest.mark.parametrize("code,locked_to", SEX_LOCKED)
+    def test_x_with_a_sex_locked_condition_raises(self, faker: Faker, code: str, locked_to: str) -> None:
+        disease = DISEASE_FOR_CODE[code]
+        with pytest.raises(ValueError, match=f"only in {locked_to} patients"):
+            faker.patient(disease=disease, sex="x")
+        if not is_paediatric_only(code):
+            with pytest.raises(ValueError, match=f"only in {locked_to} patients"):
+                faker.patient_record(disease=disease, sex="X")
+
+    @pytest.mark.parametrize("code,locked_to", SEX_LOCKED)
+    def test_the_other_sex_with_a_sex_locked_condition_raises(self, faker: Faker, code: str, locked_to: str) -> None:
+        other = "male" if locked_to == "female" else "female"
+        with pytest.raises(ValueError, match=f"only in {locked_to} patients"):
+            faker.patient(disease=DISEASE_FOR_CODE[code], sex=other)
+        assert faker.patient(disease=DISEASE_FOR_CODE[code], sex=locked_to)["sex"] == locked_to
+
+    @pytest.mark.parametrize("code,probability", SEX_WEIGHTED)
+    def test_a_weighting_does_not_exclude_x(self, faker: Faker, code: str, probability: float) -> None:
+        """A `female_probability` is a share, not a lock: men with breast cancer are real,
+        and so is a patient recorded as neither."""
+        patient = faker.patient(disease=DISEASE_FOR_CODE[code], sex="x")
+        assert patient["sex"] == "x" and patient["icd10"] == code
+
+    def test_a_requested_sex_keeps_the_age_constraint(self, faker: Faker) -> None:
+        faker.seed_instance(314)
+        for _ in range(200):
+            patient = faker.patient(disease="Croup", sex="x")
+            assert satisfies_demographics(patient["icd10"], "x", patient["age"]), patient
+
+    def test_an_unknown_disease_with_a_sex_raises(self, faker: Faker) -> None:
+        with pytest.raises(ValueError, match="Not A Disease"):
+            faker.patient(disease="Not A Disease", sex="x")
+        with pytest.raises(ValueError, match="Not A Disease"):
+            faker.patient_record(disease="Not A Disease", sex="x")
+
+    @pytest.mark.parametrize("sex", ["other", "f", "", "xx"])
+    def test_an_unknown_sex_raises(self, faker: Faker, sex: str) -> None:
+        with pytest.raises(ValueError, match="Unknown sex"):
+            faker.patient(sex=sex)
+        with pytest.raises(ValueError, match="Unknown sex"):
+            faker.patient_record(sex=sex)
+
+    def test_satisfies_demographics_refuses_x_only_for_a_lock(self) -> None:
+        assert not satisfies_demographics("O14.90", "x", 30)
+        assert not satisfies_demographics("C61", "x", 60)
+        assert satisfies_demographics("C50.919", "x", 60)
+        assert satisfies_demographics("E11.9", "x", 60)
+
+    def test_a_requested_sex_is_reproducible_under_seed(self) -> None:
+        reference = date(2026, 1, 2)
+        assert [_seeded(9).patient(sex="x", reference_date=reference) for _ in range(5)] == [_seeded(9).patient(sex="x", reference_date=reference) for _ in range(5)]
+        assert _seeded(9).patient_record(sex="x", reference_date=reference) == _seeded(9).patient_record(sex="x", reference_date=reference)
 
 
 class TestDatesOfBirth:

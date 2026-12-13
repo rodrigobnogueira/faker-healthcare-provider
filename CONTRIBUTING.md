@@ -167,7 +167,9 @@ Follow the translation conventions already in the data:
   instead of inventing a new one.
 
 Append new conditions at the end of each file (order is not significant) and update
-the "N diseases" count in each module docstring.
+the "N diseases" count in each module docstring. A new condition moves seeded output, so
+regenerate `tests/seeded_baseline.json` with `python tests/seeded_baseline.py` in the same
+PR (see *Seeded determinism* below).
 
 ## Data rules
 
@@ -223,8 +225,11 @@ the "N diseases" count in each module docstring.
   `medication_order`, `medication_orders`, `assessment_score`, `patient` and
   `patient_record` all raise `ValueError`, as do `lab_result(analyte=...)`,
   `vital_sign_measurement(name=...)` and `assessment_score(instrument=...)` for an unknown
-  ID, `medical_job_title()` for an unknown role or sex, `next_of_kin_relationship()` for a
-  negative age, and `clinical_note(patient=...)` for a patient it cannot be consistent with.
+  ID, `medical_job_title()`, `patient()`, `patient_record()` and `body_measurements()` for an
+  unknown role or sex, `patient()` and `patient_record()` for a sex the condition is locked
+  against, `next_of_kin_relationship()` for a negative age, `clinical_note(min_words=...)` for
+  a negative or over-the-cap target (`TypeError` for a non-int), and
+  `clinical_note(patient=...)` for a patient it cannot be consistent with.
   Never make one fall back to a random draw: the caller asked about one condition and
   would silently receive another's data.
 
@@ -326,6 +331,13 @@ The words live in the six `clinical_labels.py` files.
   locking it to female would have erased a real patient group. `TestDemographicConstraints`
   draws thousands of seeded patients per weighted condition and fails if the observed
   split or age shape drifts from the configured one, so a weighting cannot be a comment.
+- **The third sex, `"x"`, is opt-in and a lock still binds it.** `sex="x"` (a patient
+  recorded as neither male nor female) is accepted wherever a `sex=` is, but no default draw
+  ever produces it — `SEXES`, what `patient()` draws from, stays male and female — because
+  users pin seeds and `tests/test_seeded_output.py` holds every default call to the output
+  it had before. A `sex` lock excludes `"x"` and raises when asked for both; a
+  `female_probability` weighting excludes nobody. Body measurements have no third profile, so
+  `"x"` measures as one of the two at random. Relatives stay male or female.
 - **`patient_record()` is adults only**, for the same reason `body_measurements()` is: the
   reference intervals, dose ladders and anthropometry here are adult data. It refuses a
   paediatric-only condition instead of ageing the patient up. `patient()` will happily
@@ -465,6 +477,19 @@ locale's `constants.py` and `note_templates.py` carry the words.
 
 - **A new role or relationship lands in all six locales** at once, with the title that role
   really carries in that country's health system — not a translation of the English title.
+  Titles are (female, male, neutral) triples: the neutral form, for `sex="x"`, is the
+  established gender-neutral title where the language has one (Pflegefachperson, Psiquiatra),
+  otherwise the form that country's health services use generically (Oberarzt, Enfermero).
+- **No template refers to the patient by pronoun or with gendered agreement.** Only
+  `patient_references` varies with the patient's sex, defined for `female`, `male` and `x` in
+  every locale, and the `x` forms carry no gendered honorific. The test suite renders many `x`
+  notes per locale and fails on any gendered pronoun or honorific in the note's own words.
+- **Padding (`min_words`) adds lines and never rewrites one**, drawing only after the ordinary
+  note is written, so a target the note already meets changes nothing. Padding lines come from
+  the same patient through the renderer, and every padding template must carry words of its
+  own. The sections take turns one line at a time, and no line repeats while any section still
+  has a new one; the lab test the note quoted is never quoted again. `clinical_notes.word_count()` is the definition of a word: a whitespace-separated run
+  with a letter or digit in it, and in Chinese each Han character.
 - **Never compute a span by searching the note.** Every value enters the text through
   `clinical_notes.render()`, which records where it landed; that is what makes
   `text[start:end] == value` hold, and `tests/test_notes.py` checks it over thousands of notes.
@@ -538,7 +563,11 @@ fake.add_provider(HealthcareProvider)
 fake.seed_instance(4242)
 ```
 
-(`tests/test_provider.py::TestBrandGenerator::test_reproducible_under_seed` pins this.)
+(`tests/test_provider.py::TestBrandGenerator::test_reproducible_under_seed` pins this, and
+`tests/test_seeded_output.py` pins what a fixed sequence of default calls returns in all six
+locales against `tests/seeded_baseline.json`, captured from 2.6.0. An opt-in feature must
+leave that file untouched; a change meant to move seeded output, such as a new condition,
+regenerates it with `python tests/seeded_baseline.py` and says so in the PR.)
 
 Rules for any code that generates a value:
 

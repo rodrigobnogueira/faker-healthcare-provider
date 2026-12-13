@@ -31,11 +31,13 @@ changes small, data-focused, and easy to verify.
   arithmetic (currently the NHS Number, Modulus 11), and the reserved-test-range rule.
 - `faker_healthcare/clinical_notes.py` — the **locale-neutral** structure of the staff, next-of-kin
   and note API: the job-role and relationship IDs (with each relationship's sex and patient-age
-  window), the note skeleton (`NOTE_SLOTS`, the placeholders each slot allows), the span kinds and
-  which are identifying, and the renderer that produces exact spans.
+  window), the note skeleton (`NOTE_SLOTS`, the placeholders each slot allows), the repeatable
+  padding lines (`PADDING_SLOTS`, `MAX_NOTE_WORDS`), the span kinds and which are identifying,
+  the renderer that produces exact spans, and `word_count()`, the one definition of a word.
 - `faker_healthcare/note_templates.py` and `faker_healthcare/<locale>/note_templates.py` — how that
-  locale phrases a note (`NOTE_LANGUAGE`): slot templates, name and date layouts, prescribing
-  shorthand. Words only; every locale defines every key.
+  locale phrases a note (`NOTE_LANGUAGE`): slot and padding templates, patient references per
+  sex ID, name and date layouts, prescribing shorthand, vital-sign units. Words only; every
+  locale defines every key.
 - `faker_healthcare/facility_names.py` and `faker_healthcare/<locale>/facility_names.py` —
   **generated** by `scripts/generate_facility_names.py`; the screened fictional facility names.
   Never edit them by hand.
@@ -53,10 +55,11 @@ changes small, data-focused, and easy to verify.
   `de_DE`), each with its own `__init__.py` (a `Provider` subclass), `constants.py`,
   `clinical_labels.py`, `note_templates.py`, the generated `facility_names.py`, and
   `disease_correlations.py`. Each `constants.py` also carries `MEDICAL_JOB_TITLES` (role ID →
-  (female, male) title) and `NEXT_OF_KIN_RELATIONSHIPS` (relationship ID → word).
+  (female, male, neutral) title) and `NEXT_OF_KIN_RELATIONSHIPS` (relationship ID → word).
 - `tests/` — `test_provider.py`, `test_correlations.py`, `test_locales.py`,
   `test_clinical_values.py`, `test_records.py`, `test_notes.py`, `test_performance.py`, `test_readme.py`,
-  `conftest.py`
+  `test_seeded_output.py` (with `seeded_baseline.py` and the committed `seeded_baseline.json`
+  it compares against), `conftest.py`
   (which loads the generator script so the tests re-run its screens instead of restating
   them), and `zh_cn_equivalents.py` — the committed English→Simplified Chinese equivalent
   of every medication and symptom, which `TestZhTranslationEquivalence` holds the zh_CN
@@ -156,8 +159,11 @@ caller asked about one condition and would silently receive another condition's 
 is precisely the failure this library exists to prevent. The same applies to an unknown
 measurement or instrument ID (`lab_result(analyte=...)`,
 `vital_sign_measurement(name=...)`, `assessment_score(instrument=...)`), an unknown role or sex
-(`medical_job_title(role=..., sex=...)`), a negative `next_of_kin_relationship(patient_age=...)`, and
-a `clinical_note(patient=...)` whose disease, code, age or labels this locale cannot vouch for.
+(`medical_job_title(role=..., sex=...)`, and `patient`, `patient_record` and `body_measurements` for an
+unknown sex), a sex the condition is locked against (`patient(disease=..., sex=...)`,
+`patient_record(...)`), a negative `next_of_kin_relationship(patient_age=...)`, a negative or
+over-the-cap `clinical_note(min_words=...)` (a non-int is a `TypeError`), and a
+`clinical_note(patient=...)` whose disease, code, age, sex or labels this locale cannot vouch for.
 
 ## Measurements (the locale-neutral half)
 
@@ -262,6 +268,13 @@ split applies: **numeric tables are locale-neutral, only words are translated.**
   fibrosis drew ages uniformly to 100. Reaching for `sex: "female"` would have been wrong in
   the other direction: men with breast cancer are a real patient group and must remain
   generatable. If neither absolute is true, weight it and cite the weight.
+- **The third sex `"x"` is opt-in, and a lock still binds it.** `Sex` is `"male"`, `"female"`
+  or `"x"` (a patient recorded as neither); `SEXES` — what a default draw chooses from — stays
+  the two `BODY_PROFILES` keys, and `SEX_IDS` adds `"x"` for validation. Never add `"x"` to a
+  default draw: users pin seeds, and `tests/test_seeded_output.py` fails if any default call
+  returns something different. A `sex` lock excludes `"x"` (and the other sex), with a
+  `ValueError` when a caller asks for both; a `female_probability` weighting excludes nobody.
+  `BinarySex` types the places only male or female can go: a lock, a body profile, a relative.
 - **Assert the weighting, do not just declare it.** `tests/test_records.py::TestDemographicConstraints`
   draws thousands of seeded patients per weighted condition and fails if the observed split
   or age shape drifts from the configured one, if a weighting silently becomes a lock, or if
@@ -276,10 +289,15 @@ split applies: **numeric tables are locale-neutral, only words are translated.**
 - **Roles and relationships are IDs.** A new role or relationship goes into `JOB_ROLE_IDS` /
   `KIN_RELATIONSHIPS` and into all six `constants.py` files in the same change, with the
   title the role carries in *that country's* system (NHS grades in English, `Oberärztin`/`Oberarzt`
-  in German), not a translation of the English one. Titles are (female, male) pairs because
-  most of the languages inflect them. Pick roles that exist in all six systems.
+  in German), not a translation of the English one. Titles are (female, male, neutral) triples
+  because most of the languages inflect them; the neutral form (for `sex="x"`) is the language's
+  established gender-neutral title where it has one (Pflegefachperson, Stationsleitung,
+  Psiquiatra), otherwise the form that country's health services use generically (Oberarzt,
+  Enfermero, Praticien hospitalier), and where the title does not inflect it is that title. Pick
+  roles that exist in all six systems.
 - **A relationship carries its own sex and the patient ages it fits**, so the relative's
-  given name matches and nobody of 85 is brought in by their mother. Every age must keep at
+  given name matches and nobody of 85 is brought in by their mother. A relative is male or
+  female; only the patient can be `"x"`. Every age must keep at
   least one relationship; a test walks every age.
 - **Spans are produced by rendering, never by searching the text.** Every value goes into a
   note through `clinical_notes.render()`, which records where it landed. Do not add a value to
@@ -292,6 +310,21 @@ split applies: **numeric tables are locale-neutral, only words are translated.**
 - **The note agrees with its patient** — diagnosis, code, symptom, sex, age, date of birth,
   the record's own medication orders, lab panel and assessment — and is **adults only**, like
   `patient_record()`. A note never invents a drug, a dose or a lab value the record does not carry.
+- **No template refers to the patient by pronoun or with gendered agreement.** The only words
+  that vary with the patient's sex are `patient_references`, which every locale defines for
+  `female`, `male` and `x`; the `x` forms carry no gendered honorific ("Mx" in English, the
+  epicene "Paciente" in Portuguese and Spanish, "患者" in Chinese, the plain name in French and
+  German). `tests/test_notes.py` renders hundreds of `x` notes per locale, padded and not, and
+  fails on any gendered pronoun or honorific left in the note's own words.
+- **Padding (`min_words`) adds lines, never rewrites one.** It draws only after the ordinary
+  note is written, so a note that already meets the target is byte-identical to the unpadded
+  one. Every padding value comes from the same patient (its symptoms, the record's vital
+  signs, results and orders) through the renderer; a padding template must carry words of
+  its own (a test holds that, and the renderer raises rather than loop on a line that adds
+  none), and the lines a child's note may not carry stay out of its padding too. Sections
+  take turns one line at a time (history, medication, observation or result, plan or
+  follow-up), and no line repeats while any section still has a new one; the lab test the
+  note quoted is never quoted again. `tests/test_notes.py` holds both.
 - **The NHS Number appears only in the English note**; every locale carries a hospital record
   number. Outside English, alcohol is written in grams per week (`ALCOHOL_UNIT_GRAMS`), because
   the UK unit is not another country's standard drink.
@@ -401,7 +434,10 @@ extract or a de-identification test rig actually holds.
   references, CDC, FDA, IDSA/AASLD or equivalent specialty guidelines) and prefer official
   documentation. Newer-than-your-training drugs/codes can be real — confirm, don't assume fake.
 - When you add a condition, append it to the end of each `disease_correlations.py` (order is not
-  significant) and update the "N diseases" count in each module docstring.
+  significant) and update the "N diseases" count in each module docstring. A new condition
+  legitimately moves seeded output, so regenerate `tests/seeded_baseline.json` with
+  `python tests/seeded_baseline.py` in the same PR and say so; any other change that moves it
+  is a regression in a default draw.
 - **Brand names are fictitious and come from a screened, committed list.** `brand_drug()` returns
   `random_element(BRAND_DRUG_NAMES)` — 245 names in the generated `faker_healthcare/brand_names.py`
   — and zh_CN pairs one with a name from the generated `ZH_BRAND_NAMES`. **Never add a real

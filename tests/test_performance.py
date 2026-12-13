@@ -5,14 +5,21 @@ These tests verify:
 1. Constants files don't trigger disease data loading
 2. No redundant data is stored in locale provider classes
 3. Properties are accessible from the base class
+4. Padding a note to a word count stays linear and fast
 
 Note: Full locale-specific disease data isolation would require dynamic locale-based
 DISEASE_CORRELATIONS loading, which is beyond the current refactoring scope.
 """
 
 import importlib
+import time
+from datetime import date
+
+import pytest
+from faker import Faker
 
 from faker_healthcare import HealthcareProvider
+from faker_healthcare.clinical_notes import word_count
 
 
 class TestOptimization:
@@ -161,3 +168,24 @@ print("OK")
 
             assert result.returncode == 0, f"Loading {target_locale} caused other locale data to load:\nstdout: {result.stdout}\nstderr: {result.stderr}"
             assert "OK" in result.stdout, f"Unexpected output for {target_locale}: {result.stdout}"
+
+
+# A padded note renders one short line per pass, so its cost is linear in the target. The
+# bound is loose on purpose (CI machines vary); it catches a quadratic rebuild of the
+# text, or a loop that cycles without adding words, not a few milliseconds.
+PADDED_NOTE_WORDS = 3_000
+PADDED_NOTES_PER_LOCALE = 5
+PADDED_NOTE_SECONDS_PER_LOCALE = 2.0
+
+
+class TestNotePaddingPerformance:
+    @pytest.mark.parametrize("locale", ["en_US", "pt_BR", "es_ES", "zh_CN", "fr_FR", "de_DE"])
+    def test_padding_to_thousands_of_words_is_fast(self, locale: str) -> None:
+        fake = Faker(locale)
+        fake.add_provider(HealthcareProvider if locale == "en_US" else importlib.import_module(f"faker_healthcare.{locale}").Provider)
+        fake.seed_instance(3)
+        started = time.perf_counter()
+        notes = [fake.clinical_note(reference_date=date(2026, 6, 15), min_words=PADDED_NOTE_WORDS) for _ in range(PADDED_NOTES_PER_LOCALE)]
+        elapsed = time.perf_counter() - started
+        assert all(word_count(note["text"]) >= PADDED_NOTE_WORDS for note in notes)
+        assert elapsed < PADDED_NOTE_SECONDS_PER_LOCALE, f"{locale}: {PADDED_NOTES_PER_LOCALE} notes of {PADDED_NOTE_WORDS} words took {elapsed:.2f} s"

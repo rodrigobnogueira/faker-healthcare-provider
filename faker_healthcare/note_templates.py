@@ -90,6 +90,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{given} {family}", "Ms {family}", "Mrs {family}", "{given}"),
         "male": ("{given} {family}", "Mr {family}", "{given}"),
+        "x": ("{given} {family}", "Mx {family}", "{given}"),
     },
     "month_names": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
     "date_formats": ("{dd}/{mm}/{yyyy}", "{d} {month} {yyyy}", "{yyyy}-{mm}-{dd}"),
@@ -117,5 +118,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit} ({flag})",
     "assessment_line": "{instrument} {score}/{max_score} ({severity})",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "bpm", "breaths/min": "breaths/min", "°C": "°C", "%": "%"},
     "facility_address": "{street_address}\n{place}\n{postcode}",
+    "padding_templates": {
+        "history": (
+            "Also reports: {symptom}.",
+            "{patient_ref} reports, over recent weeks: {symptom}.",
+            "Further history: {symptom}, ongoing.",
+            "On direct questioning: {symptom}.",
+        ),
+        "observation": (
+            "Observations: {vital_line}.",
+            "On examination: {vital_line}.",
+            "Recorded in clinic: {vital_line}.",
+            "Repeat observation: {vital_line}.",
+        ),
+        "plan": (
+            "Diagnosis of {diagnosis} explained and questions answered.",
+            "{patient_ref} understands and agrees with the plan.",
+            "Safety-netting advice given regarding {symptom}.",
+            "Written information about {diagnosis} provided.",
+            "Management of {diagnosis} to be reviewed at the next appointment.",
+        ),
+        "follow_up": (
+            "Follow-up in the outpatient clinic in six weeks.",
+            "Review in clinic in three months, sooner if needed.",
+            "Copy of this letter to the general practitioner.",
+            "No further investigations requested at this stage.",
+        ),
+    },
 }

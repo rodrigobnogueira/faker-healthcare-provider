@@ -267,31 +267,34 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Handgelenkschiene",
 )
 
-# Berufsbezeichnungen im Krankenhaus, nach Rolle (clinical_notes.JOB_ROLE_IDS); Paare (weiblich, männlich).
-MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
-    "consultant_psychiatrist": ("Oberärztin Psychiatrie und Psychotherapie", "Oberarzt Psychiatrie und Psychotherapie"),
-    "consultant_cardiologist": ("Oberärztin Kardiologie", "Oberarzt Kardiologie"),
-    "consultant_neurologist": ("Oberärztin Neurologie", "Oberarzt Neurologie"),
-    "consultant_general_surgeon": ("Oberärztin Allgemeinchirurgie", "Oberarzt Allgemeinchirurgie"),
-    "consultant_anaesthetist": ("Oberärztin Anästhesiologie", "Oberarzt Anästhesiologie"),
-    "consultant_geriatrician": ("Oberärztin Geriatrie", "Oberarzt Geriatrie"),
-    "consultant_paediatrician": ("Oberärztin Kinder- und Jugendmedizin", "Oberarzt Kinder- und Jugendmedizin"),
-    "consultant_emergency_medicine": ("Oberärztin Zentrale Notaufnahme", "Oberarzt Zentrale Notaufnahme"),
-    "specialty_registrar": ("Assistenzärztin", "Assistenzarzt"),
-    "general_practitioner": ("Fachärztin für Allgemeinmedizin", "Facharzt für Allgemeinmedizin"),
-    "staff_nurse": ("Pflegefachfrau", "Pflegefachmann"),
-    "ward_manager": ("Stationsleiterin", "Stationsleiter"),
-    "clinical_nurse_specialist": ("Pflegeexpertin APN", "Pflegeexperte APN"),
-    "mental_health_nurse": ("Fachkrankenschwester für Psychiatrie", "Fachkrankenpfleger für Psychiatrie"),
-    "midwife": ("Hebamme", "Hebamme"),
-    "healthcare_assistant": ("Pflegehelferin", "Pflegehelfer"),
-    "physiotherapist": ("Physiotherapeutin", "Physiotherapeut"),
-    "occupational_therapist": ("Ergotherapeutin", "Ergotherapeut"),
-    "clinical_psychologist": ("Psychologische Psychotherapeutin", "Psychologischer Psychotherapeut"),
-    "pharmacist": ("Stationsapothekerin", "Stationsapotheker"),
-    "dietitian": ("Diätassistentin", "Diätassistent"),
-    "speech_and_language_therapist": ("Logopädin", "Logopäde"),
-    "radiographer": ("Medizinische Technologin für Radiologie", "Medizinischer Technologe für Radiologie"),
+# Berufsbezeichnungen im Krankenhaus, nach Rolle (clinical_notes.JOB_ROLE_IDS); Tripel (weiblich, männlich, neutral).
+# Neutral (für sex="x"): die etablierte geschlechtsneutrale Bezeichnung, wo es sie gibt (Pflegefachperson,
+# Stationsleitung, Pflegehilfskraft, Fachpflegekraft, Hebamme für alle Geschlechter nach dem Hebammengesetz);
+# sonst die generische Form, die Krankenhäuser und Weiterbildungsordnungen verwenden (Oberarzt, Facharzt).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str, str]] = {
+    "consultant_psychiatrist": ("Oberärztin Psychiatrie und Psychotherapie", "Oberarzt Psychiatrie und Psychotherapie", "Oberarzt Psychiatrie und Psychotherapie"),
+    "consultant_cardiologist": ("Oberärztin Kardiologie", "Oberarzt Kardiologie", "Oberarzt Kardiologie"),
+    "consultant_neurologist": ("Oberärztin Neurologie", "Oberarzt Neurologie", "Oberarzt Neurologie"),
+    "consultant_general_surgeon": ("Oberärztin Allgemeinchirurgie", "Oberarzt Allgemeinchirurgie", "Oberarzt Allgemeinchirurgie"),
+    "consultant_anaesthetist": ("Oberärztin Anästhesiologie", "Oberarzt Anästhesiologie", "Oberarzt Anästhesiologie"),
+    "consultant_geriatrician": ("Oberärztin Geriatrie", "Oberarzt Geriatrie", "Oberarzt Geriatrie"),
+    "consultant_paediatrician": ("Oberärztin Kinder- und Jugendmedizin", "Oberarzt Kinder- und Jugendmedizin", "Oberarzt Kinder- und Jugendmedizin"),
+    "consultant_emergency_medicine": ("Oberärztin Zentrale Notaufnahme", "Oberarzt Zentrale Notaufnahme", "Oberarzt Zentrale Notaufnahme"),
+    "specialty_registrar": ("Assistenzärztin", "Assistenzarzt", "Assistenzarzt"),
+    "general_practitioner": ("Fachärztin für Allgemeinmedizin", "Facharzt für Allgemeinmedizin", "Facharzt für Allgemeinmedizin"),
+    "staff_nurse": ("Pflegefachfrau", "Pflegefachmann", "Pflegefachperson"),
+    "ward_manager": ("Stationsleiterin", "Stationsleiter", "Stationsleitung"),
+    "clinical_nurse_specialist": ("Pflegeexpertin APN", "Pflegeexperte APN", "Pflegeexperte APN"),
+    "mental_health_nurse": ("Fachkrankenschwester für Psychiatrie", "Fachkrankenpfleger für Psychiatrie", "Fachpflegekraft für Psychiatrie"),
+    "midwife": ("Hebamme", "Hebamme", "Hebamme"),
+    "healthcare_assistant": ("Pflegehelferin", "Pflegehelfer", "Pflegehilfskraft"),
+    "physiotherapist": ("Physiotherapeutin", "Physiotherapeut", "Physiotherapeut"),
+    "occupational_therapist": ("Ergotherapeutin", "Ergotherapeut", "Ergotherapeut"),
+    "clinical_psychologist": ("Psychologische Psychotherapeutin", "Psychologischer Psychotherapeut", "Psychologischer Psychotherapeut"),
+    "pharmacist": ("Stationsapothekerin", "Stationsapotheker", "Stationsapotheker"),
+    "dietitian": ("Diätassistentin", "Diätassistent", "Diätassistent"),
+    "speech_and_language_therapist": ("Logopädin", "Logopäde", "Logopäde"),
+    "radiographer": ("Medizinische Technologin für Radiologie", "Medizinischer Technologe für Radiologie", "Medizinischer Technologe für Radiologie"),
 }
 
 # Verwandtschaftsverhältnis bzw. Pflegeperson, nach ID (clinical_notes.KIN_RELATIONSHIPS).

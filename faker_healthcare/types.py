@@ -21,10 +21,17 @@ from typing import Literal, TypedDict
 Direction = Literal["low", "high"]
 Flag = Literal["low", "normal", "high"]
 
-# The two anthropometric reference classes this package models, and the values `patient()`
-# returns in its `sex` field. Locale-neutral IDs, like every other ID here: they are keys
-# into BODY_PROFILES and DEMOGRAPHIC_CONSTRAINTS, not display text.
-Sex = Literal["male", "female"]
+# The two anthropometric reference classes this package models: the keys of BODY_PROFILES,
+# the only values a DEMOGRAPHIC_CONSTRAINTS lock can name, the sex of a next-of-kin
+# relationship, and the only values a default draw produces.
+BinarySex = Literal["male", "female"]
+
+# The values `patient()` can return in its `sex` field: the two above plus `"x"`, a patient
+# recorded as neither male nor female (as some health records and identity documents
+# allow). `"x"` is opt-in only: a caller passes `sex="x"`, and no default draw returns it,
+# so seeded output is the same as before it existed. Locale-neutral IDs, like every other
+# ID here, not display text.
+Sex = Literal["male", "female", "x"]
 
 
 class DiseaseData(TypedDict):
@@ -73,7 +80,7 @@ class DemographicConstraint(TypedDict, total=False):
       band; a condition whose shape nobody here can source keeps the uniform draw.
     """
 
-    sex: Sex
+    sex: BinarySex
     female_probability: float
     min_age: int
     max_age: int
@@ -93,8 +100,9 @@ class PatientScenario(TypedDict):
 class Patient(PatientScenario):
     """A scenario plus demographics that satisfy that condition's constraints.
 
-    `sex` is a locale-neutral ID (`'male'` / `'female'`), not a display word, because it
-    is also the argument `body_measurements(sex=...)` takes. `date_of_birth` is
+    `sex` is a locale-neutral ID (`'male'` / `'female'`, or `'x'` when the caller asked
+    for it), not a display word, because it is also the argument
+    `body_measurements(sex=...)` takes. `date_of_birth` is
     consistent with `age` on the reference date the patient was generated against.
     """
 
@@ -265,7 +273,7 @@ class KinRelationship(TypedDict):
     because naming conventions differ by country and by family.
     """
 
-    sex: Sex
+    sex: BinarySex
     min_patient_age: int
     max_patient_age: int | None
     may_share_family_name: bool
@@ -308,6 +316,8 @@ NoteSpanKind = Literal[
     "medication",
     "lab_analyte",
     "lab_value",
+    "vital_sign",
+    "vital_value",
     "assessment_score",
     "diagnosis",
     "icd10",
@@ -354,16 +364,22 @@ class NoteLanguage(TypedDict):
 
     - `templates`: slot ID -> the phrasings of that line, at least two.
     - `full_name`: how a full name is written (`"{given} {family}"`, `"{family}{given}"`).
-    - `patient_references`: per sex, the ways a note opens a sentence about the patient
-      (`"Mrs {family}"`, `"Frau {family}"`, `"{family}女士"`).
+    - `patient_references`: per sex ID (`female`, `male`, `x`), the ways a note opens a
+      sentence about the patient (`"Mrs {family}"`, `"Frau {family}"`, `"{family}女士"`).
+      No template refers to the patient by pronoun, so these are the only words that vary
+      with the patient's sex; the `x` forms carry no gendered honorific.
     - `month_names`: twelve month names, January first, for the dates that spell one out.
     - `date_formats`: date layouts over the fields `d`, `dd`, `m`, `mm`, `yyyy`, `month`.
     - `decimal_separator`: `"."` or `","`.
     - `route_shorthand`, `frequency_shorthand`: route and frequency ID -> how a clinician
       in that country abbreviates it on a medication line (`BD`, `1-0-1`, `bid`).
     - `unit_words`: dose unit -> how it is written on a medication line.
-    - `medication_line`, `lab_line`, `abnormal_lab_line`, `assessment_line`: the layout of
-      those composite values.
+    - `medication_line`, `lab_line`, `abnormal_lab_line`, `assessment_line`, `vital_line`:
+      the layout of those composite values.
+    - `vital_units`: vital-sign unit (as `vital_sign_measurement()` returns it) -> how this
+      locale's notes write it after the value (`irpm`, `lpm`, `Atemzüge/min`, `次/分`).
+    - `padding_templates`: padding slot ID -> the phrasings of the extra lines
+      `clinical_note(min_words=...)` adds (`clinical_notes.PADDING_SLOTS`), at least three.
     - `facility_address`: the postal-address layout over `street_address`, `postcode`
       and `place`.
     """
@@ -381,4 +397,7 @@ class NoteLanguage(TypedDict):
     lab_line: str
     abnormal_lab_line: str
     assessment_line: str
+    vital_line: str
+    vital_units: dict[str, str]
     facility_address: str
+    padding_templates: dict[str, tuple[str, ...]]

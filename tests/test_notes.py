@@ -31,11 +31,14 @@ from faker_healthcare.clinical_notes import (
     JOB_ROLE_IDS,
     KIN_RELATIONSHIPS,
     LINE_FIELDS,
+    MAX_NOTE_WORDS,
     NAME_FIELDS,
     NOTE_AUTHOR_ROLE_IDS,
     NOTE_SLOT_FIELDS,
     NOTE_SLOTS,
     OPTIONAL_NOTE_SLOTS,
+    PADDING_SLOT_FIELDS,
+    PADDING_SLOTS,
     RECORD_NUMBER_RANGE,
     SPAN_KINDS,
     Fragment,
@@ -45,8 +48,9 @@ from faker_healthcare.clinical_notes import (
     plain,
     render,
     template_fields,
+    word_count,
 )
-from faker_healthcare.clinical_values import ADULT_AGE_RANGE, ALCOHOL_UNIT_GRAMS, PATIENT_AGE_RANGE
+from faker_healthcare.clinical_values import ADULT_AGE_RANGE, ALCOHOL_UNIT_GRAMS, PATIENT_AGE_RANGE, VITAL_DEFINITIONS
 from faker_healthcare.identifiers import NHS_TEST_RANGE_PREFIX, nhs_number_is_valid
 from faker_healthcare.prescribing import DOSE_LADDERS, FREQUENCY_IDS, ROUTE_IDS
 from faker_healthcare.types import NoteSpanKind
@@ -96,8 +100,8 @@ def _language(locale: str) -> dict[str, Any]:
     return language
 
 
-def _job_titles(locale: str) -> dict[str, tuple[str, str]]:
-    titles: dict[str, tuple[str, str]] = _module(locale, "constants").MEDICAL_JOB_TITLES
+def _job_titles(locale: str) -> dict[str, tuple[str, str, str]]:
+    titles: dict[str, tuple[str, str, str]] = _module(locale, "constants").MEDICAL_JOB_TITLES
     return titles
 
 
@@ -190,17 +194,42 @@ class TestMedicalJobTitles:
         assert list(_job_titles(locale)) == list(JOB_ROLE_IDS)
 
     @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
-    def test_titles_are_non_empty_pairs_distinct_across_roles(self, locale: str) -> None:
+    def test_titles_are_non_empty_triples_distinct_across_roles(self, locale: str) -> None:
         titles = _job_titles(locale)
-        for role, pair in titles.items():
-            assert len(pair) == 2 and all(title.strip() == title and title for title in pair), (locale, role)
-        for index in (0, 1):
-            forms = [pair[index] for pair in titles.values()]
-            duplicates = sorted(title for title, count in Counter(forms).items() if count > 1)
+        for role, forms in titles.items():
+            assert len(forms) == 3 and all(title.strip() == title and title for title in forms), (locale, role)
+        for index in (0, 1, 2):
+            column = [forms[index] for forms in titles.values()]
+            duplicates = sorted(title for title, count in Counter(column).items() if count > 1)
             assert not duplicates, f"{locale} uses one title for two roles: {duplicates}"
 
     def test_english_titles_do_not_inflect(self) -> None:
-        assert all(female == male for female, male in _job_titles("en_US").values())
+        assert all(female == male == neutral for female, male, neutral in _job_titles("en_US").values())
+
+    def test_chinese_titles_do_not_inflect(self) -> None:
+        assert all(female == male == neutral for female, male, neutral in _job_titles("zh_CN").values())
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_an_uninflected_title_is_its_own_neutral_form(self, locale: str) -> None:
+        """Where the female and male titles are one word (Hebamme, Fisioterapeuta), that
+        word already serves everyone and the neutral form must not invent another."""
+        for role, (female, male, neutral) in _job_titles(locale).items():
+            if female == male:
+                assert neutral == female, (locale, role)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_x_selects_the_neutral_form_case_insensitively(self, locale: str) -> None:
+        fake = _fake(locale)
+        for role, (_, _, neutral) in _job_titles(locale).items():
+            assert fake.medical_job_title(role=role, sex="x") == neutral
+            assert fake.medical_job_title(role=role, sex="X") == neutral
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_a_default_draw_never_returns_a_neutral_only_form(self, locale: str) -> None:
+        """The neutral form is opt-in, like the sex it serves; default output is unchanged."""
+        fake = _fake(locale, seed=12)
+        binary = {title for female, male, _ in _job_titles(locale).values() for title in (female, male)}
+        assert {fake.medical_job_title() for _ in range(600)} <= binary
 
     @pytest.mark.parametrize("locale", NON_ENGLISH_LOCALES)
     def test_titles_are_actually_translated(self, locale: str) -> None:
@@ -219,6 +248,8 @@ class TestMedicalJobTitles:
         assert fake.medical_job_title(role="consultant_cardiologist", sex="female") == "Oberärztin Kardiologie"
         assert fake.medical_job_title(role="consultant_cardiologist", sex="MALE") == "Oberarzt Kardiologie"
         assert fake.medical_job_title(role="midwife", sex="male") == "Hebamme"
+        assert fake.medical_job_title(role="staff_nurse", sex="x") == "Pflegefachperson"
+        assert fake.medical_job_title(role="ward_manager", sex="x") == "Stationsleitung"
 
     def test_both_forms_are_reached_without_a_sex(self) -> None:
         fake = _fake("es_ES", seed=3)
@@ -428,7 +459,7 @@ class TestNoteLanguageParity:
     def test_composite_layouts_use_exactly_their_fields(self, locale: str) -> None:
         language = _language(locale)
         assert template_fields(language["full_name"]) == NAME_FIELDS
-        assert set(language["patient_references"]) == {"female", "male"}
+        assert set(language["patient_references"]) == {"female", "male", "x"}
         for forms in language["patient_references"].values():
             assert forms and all(template_fields(form) and template_fields(form) <= NAME_FIELDS for form in forms)
         for key, fields in LINE_FIELDS.items():
@@ -728,7 +759,7 @@ class TestNotesAboutChildren:
         paediatric = [name for name, data in provider.disease_correlations.items() if data["icd10"] in {"J05.0", "J21.9"}]
         assert paediatric, "the catalogue has early-childhood conditions"
         language = _language(locale)
-        titled = {reference for sex in ("female", "male") for reference in language["patient_references"][sex] if "given" not in template_fields(reference)}
+        titled = {reference for references in language["patient_references"].values() for reference in references if "given" not in template_fields(reference)}
         seen_ages = set()
         for index in range(120):
             patient = fake.patient(disease=paediatric[index % len(paediatric)], reference_date=REFERENCE_DATE)
@@ -760,6 +791,131 @@ class TestNotesAboutChildren:
             patient["date_of_birth"] = date(REFERENCE_DATE.year - age, 1, 1)
             note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
             assert bool(_values(note, "alcohol_category")) is adult
+
+
+# What an x patient's note must never call them, per locale: gendered pronouns, honorifics
+# and the gendered noun for "the patient". Checked on the note's own words only — every
+# marked value is masked first, because a relative's relationship ("Mother"), the
+# clinician's inflected title ("Oberärztin") and a drug name (阿托伐他汀 contains 他) are
+# not references to the patient.
+GENDERED_PATIENT_WORDS: dict[str, re.Pattern[str]] = {
+    "en_US": re.compile(r"\b(he|she|him|his|her|hers|himself|herself|mr|mrs|ms|miss|sir|madam)\b", re.IGNORECASE),
+    "pt_BR": re.compile(r"\b(ele|ela|dele|dela|nele|nela|o paciente|a paciente|sr|sra|srta|senhor|senhora)\b", re.IGNORECASE),
+    "es_ES": re.compile(r"\b(él|ella|el paciente|la paciente|del paciente|al paciente|sr|sra|srta|señor|señora|don|doña)\b", re.IGNORECASE),
+    "fr_FR": re.compile(r"\b(il|elle|lui|le patient|la patiente|du patient|au patient|mme|mlle|monsieur|madame|mademoiselle)\b|\bM\.\s", re.IGNORECASE),
+    "de_DE": re.compile(r"\b(er|sie|ihm|ihn|ihr|ihre|ihrer|ihrem|ihren|sein|seine|seiner|seinem|seinen|herr|herrn|frau|der patient|die patientin|des patienten|der patientin)\b", re.IGNORECASE),
+    "zh_CN": re.compile(r"他|她|先生|女士|小姐|男士"),
+}
+
+
+def _note_words(note: dict[str, Any]) -> str:
+    """The note's text with every marked value blanked out, leaving only its own words."""
+    text = note["text"]
+    for span in reversed(note["spans"]):
+        text = text[: span["start"]] + " " + text[span["end"] :]
+    return text
+
+
+def _person_names(locale: str) -> tuple[set[str], set[str]]:
+    person = next(provider for provider in Faker(locale).providers if "person" in type(provider).__module__)
+    female, male = set(person.first_names_female), set(person.first_names_male)
+    return female - male, male - female
+
+
+class TestNotesAboutAnXPatient:
+    """The opt-in third sex in a note: no gendered reference to the patient, in any locale.
+
+    No template refers to the patient by pronoun; the only part of a note that varies by
+    sex is `patient_references`, which for `'x'` holds name forms without an honorific
+    (and the established "Mx" in English, "患者" in Chinese, the epicene "Paciente" in
+    Portuguese and Spanish). The padding lines are written without gendered agreement,
+    and are exercised here too.
+    """
+
+    def test_every_locale_defines_x_references_with_no_honorific_but_mx(self) -> None:
+        for locale in SUPPORTED_LOCALES:
+            references = _language(locale)["patient_references"]["x"]
+            assert references and any("given" in template_fields(reference) for reference in references), locale
+            for reference in references:
+                words = reference.replace("{given}", " ").replace("{family}", " ")
+                assert not GENDERED_PATIENT_WORDS[locale].search(words), (locale, reference)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    @pytest.mark.parametrize("min_words", [None, 400])
+    def test_no_gendered_word_refers_to_an_x_patient(self, locale: str, min_words: int | None) -> None:
+        fake = _fake(locale, seed=808)
+        provider = _provider(fake)
+        female_only, male_only = _person_names(locale)
+        given_names: set[str] = set()
+        for _ in range(120):
+            record = fake.patient_record(sex="x", reference_date=REFERENCE_DATE)
+            note = fake.clinical_note(patient=record, reference_date=REFERENCE_DATE, min_words=min_words)
+            _check_spans(note)
+            if min_words is None:
+                _check_against_record(locale, note, provider)
+            leak = GENDERED_PATIENT_WORDS[locale].search(_note_words(note))
+            assert leak is None, f"{locale}: {leak and leak.group(0)!r} in a note about an x patient:\n{note['text']}"
+            given_names.update(_values(note, "patient_given_name"))
+        assert given_names & female_only and given_names & male_only, f"{locale}: an x patient's given name comes from either list"
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_a_childs_note_about_an_x_patient_uses_the_name(self, locale: str) -> None:
+        fake = _fake(locale, seed=17)
+        croup = next(name for name, data in _provider(fake).disease_correlations.items() if data["icd10"] == "J05.0")
+        for _ in range(30):
+            patient = fake.patient(disease=croup, sex="x", reference_date=REFERENCE_DATE)
+            note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, min_words=150)
+            _check_spans(note)
+            assert _values(note, "patient_given_name")
+            assert GENDERED_PATIENT_WORDS[locale].search(_note_words(note)) is None, note["text"]
+
+    def test_english_uses_mx_and_the_name(self) -> None:
+        fake = _fake("en_US", seed=3)
+        openings: set[str] = set()
+        for _ in range(200):
+            note = fake.clinical_note(patient=fake.patient_record(sex="x", reference_date=REFERENCE_DATE), reference_date=REFERENCE_DATE)
+            openings.update(line.split(" ")[0] for line in note["text"].splitlines()[3:4])
+        assert "Mx" in openings
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_the_note_can_generate_its_own_x_patient(self, locale: str) -> None:
+        fake = _fake(locale, seed=21)
+        for sex in ("x", "X"):
+            note = fake.clinical_note(reference_date=REFERENCE_DATE, sex=sex)
+            assert note["patient"]["sex"] == "x"
+            _check_spans(note)
+            _check_against_record(locale, note, _provider(fake))
+
+    def test_the_default_note_never_has_an_x_patient(self) -> None:
+        fake = _fake("en_US", seed=22)
+        assert {fake.clinical_note(reference_date=REFERENCE_DATE)["patient"]["sex"] for _ in range(300)} == {"female", "male"}
+
+    def test_sex_with_a_patient_raises(self) -> None:
+        fake = _fake("en_US", seed=23)
+        patient = fake.patient(reference_date=REFERENCE_DATE)
+        with pytest.raises(ValueError, match="sex="):
+            fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, sex="x")
+
+    def test_an_x_patient_with_a_sex_locked_condition_raises(self) -> None:
+        fake = _fake("en_US", seed=24)
+        for disease, other in (("Preeclampsia", "male"), ("Prostate Cancer", "female")):
+            patient = fake.patient(disease=disease, reference_date=REFERENCE_DATE)
+            for sex in ("x", other):
+                patient["sex"] = sex  # type: ignore[typeddict-item]
+                with pytest.raises(ValueError, match="only in"):
+                    fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
+
+    def test_a_patient_with_an_unknown_sex_raises(self) -> None:
+        fake = _fake("en_US", seed=25)
+        patient = fake.patient(disease="Type 2 Diabetes", reference_date=REFERENCE_DATE)
+        patient["sex"] = "unknown"  # type: ignore[typeddict-item]
+        with pytest.raises(ValueError, match="Unknown sex"):
+            fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
+
+    def test_an_x_note_is_reproducible_under_seed(self) -> None:
+        first = _fake("de_DE", 31).clinical_note(reference_date=REFERENCE_DATE, sex="x", min_words=500)
+        second = _fake("de_DE", 31).clinical_note(reference_date=REFERENCE_DATE, sex="x", min_words=500)
+        assert first == second
 
 
 class TestClinicalNoteErrors:
@@ -860,3 +1016,367 @@ class TestStandaloneLines:
         phrasings = _language("en_US")["templates"]
         line = fake.alcohol_history(units=14)
         assert any(render(template, _provider(fake)._alcohol_fragments(14)).text == line for template in phrasings["alcohol"])
+
+
+# --------------------------------------------------------------------------------------
+# Padding a note to a word count
+# --------------------------------------------------------------------------------------
+
+PADDING_TARGETS = [200, 1_000, 3_000]
+
+
+def _is_subsequence(short: list[str], long: list[str]) -> bool:
+    remaining = iter(long)
+    return all(any(line == candidate for candidate in remaining) for line in short)
+
+
+def _check_padded_against_record(locale: str, note: dict[str, Any], provider: HealthcareProvider) -> None:
+    """Every value a padded note repeats or adds is still the record's own."""
+    record = note["patient"]
+    separator = _language(locale)["decimal_separator"]
+    for kind in ("patient_given_name", "patient_family_name"):
+        assert len(set(_values(note, kind))) == 1, "the patient's name must be one name throughout"
+    assert set(_values(note, "diagnosis")) == {record["disease"]}
+    assert set(_values(note, "icd10")) == {record["icd10"]}
+    assert _values(note, "age") == [str(record["age"])]
+    assert set(_values(note, "symptom")) <= set(record["symptoms"])
+
+    medications = _values(note, "medication")
+    assert set(medications) <= {order["medication"] for order in record["medication_orders"]}
+    assert max(Counter(medications).values(), default=1) == 1, "each order is written once"
+
+    panel = {result["analyte"]: result["value"] for result in record["lab_panel"]}
+    analytes, lab_values = _values(note, "lab_analyte"), _values(note, "lab_value")
+    assert len(analytes) == len(lab_values)
+    for analyte, value in zip(analytes, lab_values):
+        assert analyte in panel and float(value.replace(separator, ".")) == panel[analyte], (analyte, value)
+
+    vitals = {measurement["name"]: measurement["value"] for measurement in record["vital_signs"]}
+    names, vital_values = _values(note, "vital_sign"), _values(note, "vital_value")
+    assert len(names) == len(vital_values)
+    for name, value in zip(names, vital_values):
+        assert name in vitals and float(value.replace(separator, ".")) == vitals[name], (name, value)
+    assert provider.note_language is _language(locale)
+
+
+def _check_padding_placement(note: dict[str, Any]) -> None:
+    """History follows the presentation; observations, then results, precede the impression."""
+    line_of: dict[str, list[int]] = {}
+    for span in note["spans"]:
+        line_of.setdefault(span["kind"], []).append(note["text"].count("\n", 0, span["start"]))
+    presentation = line_of["age"][0]
+    impression = line_of["icd10"][0]  # no padding line carries the code
+    assert min(line_of["symptom"]) == presentation
+    for kind in ("vital_sign", "lab_analyte", "medication"):
+        assert all(presentation < line < impression for line in line_of.get(kind, [])), kind
+    if line_of.get("vital_sign") and len(line_of.get("lab_analyte", [])) > 1:
+        assert max(line_of["vital_sign"]) < max(line_of["lab_analyte"]), "observations come before the further results"
+
+
+def _padded_lines(default: dict[str, Any], note: dict[str, Any]) -> dict[int, str]:
+    """The lines padding added, by line number: the padded note's less the default note's."""
+    base = default["text"].splitlines()
+    added: dict[int, str] = {}
+    for number, line in enumerate(note["text"].splitlines()):
+        if base and line == base[0]:
+            base.pop(0)
+        else:
+            added[number] = line
+    assert not base, "padding adds lines and never rewrites one"
+    return added
+
+
+FACT_KINDS = ("symptom", "medication", "vital_sign", "lab_analyte")
+
+
+def _line_facts(note: dict[str, Any]) -> list[Any]:
+    """What each line says: above the impression, the facts it quotes; below it, its text.
+
+    A symptom, order, vital sign or test reworded is still the same fact said twice; the
+    plan lines below the impression may name a symptom again, so they are compared whole.
+    """
+    lines = note["text"].splitlines()
+    impression = next(note["text"].count("\n", 0, span["start"]) for span in note["spans"] if span["kind"] == "icd10")
+    facts: dict[int, set[tuple[str, str]]] = {}
+    for span in note["spans"]:
+        if span["kind"] in FACT_KINDS:
+            facts.setdefault(note["text"].count("\n", 0, span["start"]), set()).add((span["kind"], span["value"]))
+    return [frozenset(facts[number]) if number < impression and number in facts else line for number, line in enumerate(lines)]
+
+
+def _repeats(default: dict[str, Any], note: dict[str, Any]) -> list[str]:
+    """Padded lines that say again what the note, or padding before them, already said."""
+    seen = set(_line_facts(default))
+    said = _line_facts(note)
+    repeated: list[str] = []
+    for number, line in _padded_lines(default, note).items():
+        if said[number] in seen:
+            repeated.append(line)
+        seen.add(said[number])
+    return repeated
+
+
+def _last_target_without_a_repeat(note_at: Any, default: dict[str, Any]) -> int:
+    """The highest `min_words` whose note repeats no line, by bisection.
+
+    Padding at a lower target is a prefix of padding at a higher one (the same draws,
+    stopped sooner), so once a repeat appears it stays: the property is monotone.
+    """
+    low, high = word_count(default["text"]), 3_000
+    assert _repeats(default, note_at(high)), "a 3_000-word note has run out of new lines"
+    while high - low > 1:
+        middle = (low + high) // 2
+        if _repeats(default, note_at(middle)):
+            high = middle
+        else:
+            low = middle
+    return low
+
+
+class TestWordCount:
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("", 0),
+            (" - . ;\n", 0),
+            ("Labs - Urea 6.7 mmol/L.", 4),
+            ("Mx Smith (42) - main concern: Regurgitation.", 6),
+            ("Pflegefachperson, 1-0-1", 2),
+            ("实验室检查：血钾 3.5 mmol/L。", 9),
+            ("患者张三（42岁），因头痛就诊。", 11),
+            ("ICD-10 J32.9", 2),
+        ],
+    )
+    def test_words_are_letter_or_digit_runs_and_each_han_character(self, text: str, expected: int) -> None:
+        assert word_count(text) == expected
+
+    def test_lines_do_not_merge_across_a_newline(self) -> None:
+        assert word_count("one two\nthree") == 3 == word_count("one two") + word_count("three")
+
+
+class TestPaddingTemplates:
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_padding_slot_is_phrased_several_ways(self, locale: str) -> None:
+        templates = _language(locale)["padding_templates"]
+        assert list(templates) == list(PADDING_SLOTS)
+        for slot, variants in templates.items():
+            assert len(variants) >= 3 and len(set(variants)) == len(variants), (locale, slot)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_padding_template_uses_exactly_what_its_slot_allows(self, locale: str) -> None:
+        for slot, variants in _language(locale)["padding_templates"].items():
+            required, optional = PADDING_SLOT_FIELDS[slot]
+            for template in variants:
+                fields = template_fields(template)
+                assert required <= fields, f"{locale} {slot}: {template!r} is missing {sorted(required - fields)}"
+                assert fields <= required | optional, f"{locale} {slot}: {template!r} uses {sorted(fields - required - optional)}"
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_padding_template_adds_words_of_its_own(self, locale: str) -> None:
+        """A line that adds no words could pad forever; the renderer refuses one, and none ships."""
+        for slot, variants in _language(locale)["padding_templates"].items():
+            for template in variants:
+                literal = "".join(text for text, _, _, _ in Formatter().parse(template))
+                assert word_count(literal) >= 1, (locale, slot, template)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_padding_template_renders_with_exact_spans(self, locale: str) -> None:
+        fragments = {field: leaf("age", f"<{field}>") for required, optional in PADDING_SLOT_FIELDS.values() for field in required | optional}
+        for slot, variants in _language(locale)["padding_templates"].items():
+            for template in variants:
+                rendered = render(template, fragments)
+                for _, start, end, value in rendered.spans:
+                    assert rendered.text[start:end] == value, (locale, slot, template)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_the_vital_line_layout_uses_exactly_its_fields(self, locale: str) -> None:
+        assert template_fields(_language(locale)["vital_line"]) == LINE_FIELDS["vital_line"]
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_every_vital_sign_unit_is_written_the_locales_way(self, locale: str) -> None:
+        units = _language(locale)["vital_units"]
+        assert set(units) == {definition["unit"] for definition in VITAL_DEFINITIONS.values()}
+        assert all(word.strip() == word and word for word in units.values())
+
+    @pytest.mark.parametrize("locale", NON_ENGLISH_LOCALES)
+    def test_padding_templates_are_actually_translated(self, locale: str) -> None:
+        base = _language("en_US")["padding_templates"]
+        copied = [slot for slot, variants in _language(locale)["padding_templates"].items() if set(variants) & set(base[slot])]
+        assert not copied, f"{locale} looks copied from English: {copied}"
+
+    def test_padding_slots_are_not_note_slots(self) -> None:
+        assert not set(PADDING_SLOTS) & set(NOTE_SLOTS)
+        assert set(PADDING_SLOT_FIELDS) == set(PADDING_SLOTS)
+
+
+class TestNotePadding:
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    @pytest.mark.parametrize("min_words", [None, 0, 1, 20])
+    def test_no_padding_or_a_target_below_the_natural_length_changes_nothing(self, locale: str, min_words: int | None) -> None:
+        default = _fake(locale, seed=40).clinical_note(reference_date=REFERENCE_DATE)
+        assert word_count(default["text"]) > 20
+        assert _fake(locale, seed=40).clinical_note(reference_date=REFERENCE_DATE, min_words=min_words) == default
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    @pytest.mark.parametrize("min_words", PADDING_TARGETS)
+    def test_a_padded_note_reaches_the_target_and_still_agrees_with_its_record(self, locale: str, min_words: int) -> None:
+        for seed in (41, 42, 43):
+            default = _fake(locale, seed=seed).clinical_note(reference_date=REFERENCE_DATE)
+            fake = _fake(locale, seed=seed)
+            note = fake.clinical_note(reference_date=REFERENCE_DATE, min_words=min_words)
+            words = word_count(note["text"])
+            assert min_words <= words < min_words + 60, f"{locale}: {words} words for a target of {min_words}"
+            _check_spans(note)
+            _check_padded_against_record(locale, note, _provider(fake))
+            assert note["patient"] == default["patient"]
+            assert _is_subsequence(default["text"].splitlines(), note["text"].splitlines()), "padding adds lines and never rewrites one"
+            assert note["text"].splitlines()[0] == default["text"].splitlines()[0]
+            assert note["text"].splitlines()[-1] == default["text"].splitlines()[-1], "the signature stays last"
+            _check_padding_placement(note)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_padding_draws_on_every_kind_of_line(self, locale: str) -> None:
+        fake = _fake(locale, seed=44)
+        kinds: Counter[str] = Counter()
+        for _ in range(5):
+            note = fake.clinical_note(reference_date=REFERENCE_DATE, min_words=1_000)
+            kinds.update(span["kind"] for span in note["spans"])
+        for kind in ("symptom", "vital_sign", "vital_value", "lab_analyte", "diagnosis"):
+            assert kinds[kind] >= 5, (locale, kind)
+        assert kinds["patient_given_name"] + kinds["patient_family_name"] > 10, "padding refers to the patient as the note does"
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_a_bare_patients_padded_note_never_contradicts_itself(self, locale: str) -> None:
+        fake = _fake(locale, seed=45)
+        provider = _provider(fake)
+        interventions = set(provider.non_drug_interventions)
+        for _ in range(40):
+            patient = fake.patient(reference_date=REFERENCE_DATE)
+            if patient["age"] < ADULT_AGE_RANGE[0]:
+                continue
+            note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, min_words=600)
+            _check_spans(note)
+            assert note["patient"] is patient and word_count(note["text"]) >= 600
+            assert set(_values(note, "symptom")) <= set(patient["symptoms"])
+            assert set(_values(note, "diagnosis")) == {patient["disease"]}
+            medications = _values(note, "medication")
+            assert set(medications) <= set(patient["medications"]) - interventions
+            assert max(Counter(medications).values(), default=1) == 1
+            for kind_name, kind_value in (("lab_analyte", "lab_value"), ("vital_sign", "vital_value")):
+                pairs = set(zip(_values(note, kind_name), _values(note, kind_value)))
+                assert len(pairs) == len({name for name, _ in pairs}), f"{locale}: one measurement written with two values: {sorted(pairs)}"
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_a_childs_padded_note_quotes_no_adult_data(self, locale: str) -> None:
+        fake = _fake(locale, seed=46)
+        croup = next(name for name, data in _provider(fake).disease_correlations.items() if data["icd10"] == "J05.0")
+        for _ in range(20):
+            patient = fake.patient(disease=croup, reference_date=REFERENCE_DATE)
+            note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, min_words=500)
+            _check_spans(note)
+            assert word_count(note["text"]) >= 500
+            kinds = Counter(span["kind"] for span in note["spans"])
+            for kind in ("alcohol_category", "medication", "lab_analyte", "lab_value", "assessment_score", "vital_sign", "vital_value"):
+                assert kinds[kind] == 0, (locale, kind, note["text"])
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    @pytest.mark.parametrize("sex", [None, "x"])
+    def test_no_line_repeats_until_every_section_has_used_up_its_new_lines(self, locale: str, sex: str | None) -> None:
+        """Round robin over the sections, new lines first: a repeat means nothing new is left.
+
+        The highest target with no repeated line is found per note; one line more must
+        then be a repeat, so by then every symptom, order, vital sign, other lab result
+        and plan phrasing has been written, and below it nothing has been written twice.
+        """
+        language = _language(locale)
+        phrasings = len(language["padding_templates"]["plan"]) + len(language["padding_templates"]["follow_up"])
+        for seed in (60, 61, 62, 63):
+
+            def note_at(min_words: int | None, seed: int = seed) -> dict[str, Any]:
+                return _fake(locale, seed=seed).clinical_note(reference_date=REFERENCE_DATE, sex=sex, min_words=min_words)
+
+            default = note_at(None)
+            record = default["patient"]
+            last = _last_target_without_a_repeat(note_at, default)
+            assert last - word_count(default["text"]) >= 50, f"{locale} seed {seed}: only {last} words before a repeat"
+            for min_words in (word_count(default["text"]) + 1, (word_count(default["text"]) + last) // 2, last):
+                assert _repeats(default, note_at(min_words)) == [], (locale, seed, min_words)
+
+            note = note_at(last)
+            assert set(_values(note, "symptom")) == set(record["symptoms"]), (locale, seed, "symptoms")
+            impression = next(note["text"].count("\n", 0, span["start"]) for span in note["spans"] if span["kind"] == "icd10")
+            plan_lines = [line for number, line in _padded_lines(default, note).items() if number > impression]
+            assert len(plan_lines) == phrasings, f"{locale} seed {seed}: every plan and follow-up phrasing once, got {plan_lines}"
+            if record["age"] >= ADULT_AGE_RANGE[0]:
+                assert set(_values(note, "medication")) == {order["medication"] for order in record["medication_orders"]}, (locale, seed)
+                assert set(_values(note, "vital_sign")) == {measurement["name"] for measurement in record["vital_signs"]}, (locale, seed)
+                assert set(_values(note, "lab_analyte")) == {result["analyte"] for result in record["lab_panel"]}, (locale, seed)
+
+    @pytest.mark.parametrize("locale", SUPPORTED_LOCALES)
+    def test_padding_never_quotes_the_notes_own_lab_test_again(self, locale: str) -> None:
+        """A further result is another test; the one the note already quoted stays quoted once."""
+        checked = 0
+        for seed in range(70, 76):
+            for bare in (False, True):
+                fake = _fake(locale, seed=seed)
+                patient = fake.patient(reference_date=REFERENCE_DATE) if bare else fake.patient_record(reference_date=REFERENCE_DATE)
+                state = fake.random.getstate()
+                default = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE)
+                fake.random.setstate(state)
+                note = fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, min_words=3_000)
+                quoted = _values(default, "lab_analyte")
+                if not quoted:
+                    continue
+                checked += 1
+                analytes = Counter(_values(note, "lab_analyte"))
+                assert analytes[quoted[0]] == 1, f"{locale} seed {seed}: {quoted[0]} quoted {analytes[quoted[0]]} times"
+                assert len(analytes) > 1 or bare, "a record's other results are padded in"
+        assert checked >= 6
+
+    def test_padding_is_reproducible_under_seed(self) -> None:
+        first = _fake("zh_CN", 47).clinical_note(reference_date=REFERENCE_DATE, min_words=1_000)
+        assert first == _fake("zh_CN", 47).clinical_note(reference_date=REFERENCE_DATE, min_words=1_000)
+        assert first["text"] != _fake("zh_CN", 48).clinical_note(reference_date=REFERENCE_DATE, min_words=1_000)["text"]
+
+    def test_a_record_passed_in_is_padded_and_returned_unchanged(self) -> None:
+        fake = _fake("es_ES", seed=49)
+        record = fake.patient_record(reference_date=REFERENCE_DATE)
+        snapshot = repr(record)
+        note = fake.clinical_note(patient=record, reference_date=REFERENCE_DATE, min_words=800)
+        assert note["patient"] is record and repr(record) == snapshot
+        _check_padded_against_record("es_ES", note, _provider(fake))
+
+    @pytest.mark.parametrize(("label_locale", "key", "message"), [("en_US", "heart_rate", "not a label this locale uses"), ("fr_FR", "sodium", "not a vital-sign label")])
+    def test_a_vital_sign_label_of_another_language_or_kind_raises(self, label_locale: str, key: str, message: str) -> None:
+        fake = _fake("fr_FR", seed=51)
+        record = fake.patient_record(reference_date=REFERENCE_DATE)
+        label = _provider(_fake(label_locale)).clinical_labels[key]
+        record["vital_signs"] = [{**measurement, "name": label} for measurement in record["vital_signs"]]
+        with pytest.raises(ValueError, match=message):
+            fake.clinical_note(patient=record, reference_date=REFERENCE_DATE, min_words=2_000)
+
+    @pytest.mark.parametrize("min_words", [-1, -1_000])
+    def test_a_negative_target_raises(self, min_words: int) -> None:
+        with pytest.raises(ValueError, match="min_words must not be negative"):
+            _fake("en_US", seed=1).clinical_note(reference_date=REFERENCE_DATE, min_words=min_words)
+
+    @pytest.mark.parametrize("min_words", [1.5, 200.0, "200", True])
+    def test_a_target_that_is_not_an_int_raises(self, min_words: Any) -> None:
+        with pytest.raises(TypeError, match="min_words must be an int"):
+            _fake("en_US", seed=1).clinical_note(reference_date=REFERENCE_DATE, min_words=min_words)
+
+    def test_a_target_above_the_cap_raises(self) -> None:
+        with pytest.raises(ValueError, match=f"at most {MAX_NOTE_WORDS}"):
+            _fake("en_US", seed=1).clinical_note(reference_date=REFERENCE_DATE, min_words=MAX_NOTE_WORDS + 1)
+
+    def test_a_padding_line_that_adds_no_words_raises_instead_of_looping(self) -> None:
+        """The guard behind the cap: padding stops with an error, never spins."""
+        fake = _fake("en_US", seed=50)
+        provider = _provider(fake)
+        language = dict(provider.note_language)
+        # A child's note pads with these slots only (no lab, medication or vital lines).
+        language["padding_templates"] = {slot: ("-", ".", "- .") for slot in PADDING_SLOTS}
+        provider.note_language = language  # type: ignore[assignment]
+        patient = fake.patient(disease="Croup", reference_date=REFERENCE_DATE)
+        with pytest.raises(RuntimeError, match="adds no words"):
+            fake.clinical_note(patient=patient, reference_date=REFERENCE_DATE, min_words=500)

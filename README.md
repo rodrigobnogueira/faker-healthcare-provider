@@ -144,7 +144,7 @@ fails CI.
 | `blood_pressure()` | {'systolic': 118, 'diastolic': 76, 'unit': 'mmHg'} |
 | `vital_sign_measurement()` | {'name': 'Heart Rate', 'value': 72, 'unit': 'bpm'} |
 | `vital_sign_measurements()` | All six vital signs at once, with a coherent blood pressure |
-| `body_measurements()` | {'height_cm': 176.0, 'weight_kg': 84.2, 'bmi': 27.2} |
+| `body_measurements()` | {'height_cm': 176.0, 'weight_kg': 84.2, 'bmi': 27.2} *(`sex='x'` measures as one of the two profiles, at random)* |
 | `alcohol_units_per_week()` | 0, 6, 21 *(UK units; 0 is a common, valid answer)* |
 | `alcohol_intake_category()` | Non-drinker, Low risk, Increasing risk, Higher risk |
 | `lab_result()` | One flagged result with the reference interval beside it |
@@ -153,15 +153,15 @@ fails CI.
 | `medication_orders()` | 1-4 distinct orders, past / current / future |
 | `assessment_score()` | {'instrument': 'PHQ-9', 'score': 16, 'max_score': 27, 'severity': 'Moderately severe'} |
 | `nhs_number()` | 999 043 7718 *(reserved test range by default; Modulus 11 valid)* |
-| `patient()` | A scenario plus a sex, age and date of birth the condition allows |
-| `patient_record()` | The whole thing in one call: demographics, scenario, vitals, labs, medications |
-| `medical_job_title()` | Consultant Psychiatrist, Specialty Registrar, Staff Nurse *(the country's own grades per locale)* |
+| `patient()` | A scenario plus a sex, age and date of birth the condition allows; `sex='x'` opts in to a patient recorded as neither |
+| `patient_record()` | The whole thing in one call: demographics, scenario, vitals, labs, medications; takes `sex=` too |
+| `medical_job_title()` | Consultant Psychiatrist, Specialty Registrar, Staff Nurse *(the country's own grades per locale; `sex='x'` gives the neutral form, Pflegefachperson)* |
 | `next_of_kin_relationship()` | Daughter, Husband, Carer |
 | `healthcare_facility_name()` | Kestrelford General Hospital *(fictional, from a screened list)* |
 | `healthcare_facility()` | {'name': 'Klinikum Tannwalde', 'address': 'Erlenweg 4\n34567 Tannwalde'} |
 | `healthcare_facility_address()` | 'Rookstead Mental Health Unit\n974 Eaton Key Apt. 752\nRookstead\n80575' |
 | `alcohol_history()` | Alcohol: 14 units/week (Low risk) *(the note's phrasings, on their own)* |
-| `clinical_note()` | A free-text note plus the exact span of every identifier in it |
+| `clinical_note()` | A free-text note plus the exact span of every identifier in it; `min_words=` pads it to a length |
 
 `generic_drug()` draws only from drug substances. Treatments that are not drugs —
 surgery, devices, diets, "No Medications" — come from `intervention()`. A condition's
@@ -428,6 +428,120 @@ print(fake.clinical_note(patient=child, reference_date=date(2026, 6, 15))['text'
   provider (which returns real cities in several locales). `healthcare_facility()` puts the
   address in the facility's own fictional town; `healthcare_facility_address()` returns the
   name and address as one letterhead-style block.
+
+### A patient recorded as neither male nor female (`sex='x'`)
+
+Some health records and identity documents record a sex of **X**. Every method that takes
+a `sex=` (`patient()`, `patient_record()`, `body_measurements()`, `medical_job_title()`,
+and `clinical_note()` when it generates its own record) accepts `'x'`, case-insensitively.
+It is **opt-in only**: a default draw is still male or female, exactly as before, so a
+pinned seed keeps producing the same data.
+
+```python
+from datetime import date
+
+from faker import Faker
+from faker_healthcare import HealthcareProvider
+from faker_healthcare.de_DE import Provider as GermanProvider
+
+fake = Faker()
+fake.add_provider(HealthcareProvider)
+fake.seed_instance(5)
+
+patient = fake.patient(sex='x', reference_date=date(2026, 6, 15))
+(patient['disease'], patient['sex'], patient['age'])   # ('Psoriasis', 'x', 60)
+
+try:
+    fake.patient(disease='Preeclampsia', sex='x')
+except ValueError as error:
+    print(error)
+# Disease 'Preeclampsia' (O14.90) occurs only in female patients; it cannot be given
+# to a patient of sex 'x'
+
+fake.patient(disease='Breast Cancer', sex='X')['sex']  # 'x' — a weighting is not a lock
+fake.body_measurements(sex='x')                         # {'height_cm': 169.4, 'weight_kg': 65.9, 'bmi': 23.0}
+fake.medical_job_title(role='staff_nurse', sex='x')     # 'Staff Nurse'
+
+fake_de = Faker('de_DE')
+fake_de.add_provider(GermanProvider)
+fake_de.medical_job_title(role='staff_nurse', sex='x')              # 'Pflegefachperson'
+fake_de.medical_job_title(role='consultant_cardiologist', sex='x')  # 'Oberarzt Kardiologie'
+
+note = fake.clinical_note(sex='x', reference_date=date(2026, 6, 15))
+print(note['text'])
+# Sallowfield Health Centre - outpatient clinic letter, 15 June 2026
+# Re: Eric Cardenas, DOB 25/09/1967, NHS number 999 865 6907, hospital no. 70776774
+# Next of kin: Michael Olson, Son.
+# Mx Cardenas (58) - main concern: Bradykinesia.
+# EtOH 47 u/wk (Higher risk).
+# Remains on Amantadine.
+# Labs - Estimated GFR (eGFR) 119 mL/min/1.73m^2.
+# Diagnosis: Parkinson's Disease, ICD-10 G20.
+# Signed: Anthony Hester (General Practitioner)
+```
+
+- **Conditions locked to one sex are not open to `'x'`.** Preeclampsia, endometriosis,
+  prostate cancer and the rest of the absolute locks raise `ValueError` when asked for
+  together with `'x'` (or with the other sex), and a random draw for an `'x'` patient never
+  picks one. A *weighting* (`female_probability`: breast cancer, gout, lupus) does not
+  exclude anyone, so those stay open.
+- **Body measurements** have no third reference profile to draw from, so `'x'` measures as
+  one of the two existing profiles, chosen at random.
+- **Notes** refer to the patient by name in each language's neutral forms: "Mx Cardenas" or
+  the full name in English, the full name or "Paciente Ana Souza" in Portuguese and Spanish,
+  the full name in French and German (which have no neutral honorific), "患者陈斌" in Chinese.
+  No template refers to the patient by pronoun, and the given name is drawn from either of
+  Faker's two name lists.
+- **Job titles** for `'x'` are the language's established neutral title where there is one
+  (Pflegefachperson, Stationsleitung, Psiquiatra, Kinésithérapeute) and otherwise the form
+  that country's health services use generically (Oberarzt, Enfermero, Praticien
+  hospitalier).
+- **Relatives keep a male or female sex.** Only the patient can be `'x'`; a next-of-kin
+  relationship ("Daughter", "Hijo") names its own sex, as before.
+
+### Notes of a given length (`min_words=`)
+
+`clinical_note(min_words=1_000)` keeps writing until the note has at least that many words.
+The extra lines are clinical, about the same patient, and marked like everything else:
+more history from the patient's own symptoms, observations from the record's vital signs,
+the record's other results and medication orders, and plan and follow-up lines, each placed
+where a reader expects it. The sections take turns, one line each per round, and nothing is
+repeated while any of them still has something new to say. Only once every fact and phrasing
+has been used do they go round again (the result the note quoted is never quoted twice);
+there is no lorem ipsum and nothing that contradicts the record.
+
+```python
+from datetime import date
+
+from faker import Faker
+from faker_healthcare import HealthcareProvider
+from faker_healthcare.clinical_notes import word_count
+
+fake = Faker()
+fake.add_provider(HealthcareProvider)
+fake.seed_instance(5)
+
+note = fake.clinical_note(reference_date=date(2026, 6, 15), min_words=1_000)
+assert word_count(note['text']) >= 1_000
+assert all(note['text'][span['start']:span['end']] == span['value'] for span in note['spans'])
+
+short = fake.clinical_note(reference_date=date(2026, 6, 15), min_words=0)  # already long enough: unchanged
+
+word_count('Labs - Urea 6.7 mmol/L.')   # 4: words contain a letter or a digit, so '-' is not one
+word_count('血钾 3.5 mmol/L。')          # 4: in Chinese each Han character is a word
+```
+
+- **What counts as a word** is `clinical_notes.word_count()`: a whitespace-separated run
+  containing at least one letter or digit. Chinese has no spaces, so there each Han
+  character counts as one word (the 字数 convention), plus the Latin and numeric runs
+  between them.
+- **The note you would have got comes first, unchanged.** Padding draws only after the
+  ordinary note is written, so `min_words=None` (the default) and any target the note
+  already meets return exactly the same note for the same seed.
+- **Children get padding too, without adult data**: history, plan and follow-up lines, no
+  observations, results or medication lines.
+- `min_words` must be an `int` (`TypeError` otherwise), not negative, and at most
+  `clinical_notes.MAX_NOTE_WORDS` (50,000) (`ValueError`).
 
 ## Locale-Specific Features
 
