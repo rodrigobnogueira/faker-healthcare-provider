@@ -1,0 +1,5785 @@
+{
+ "de_DE": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "Oberärztin Allgemeinchirurgie",
+   "Pflegefachmann",
+   "Oberärztin Kardiologie"
+  ],
+  "kin": [
+   "Großvater",
+   "Sohn"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina Pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Kardiologie",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipin"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Kurzatmigkeit",
+     "Übelkeit",
+     "Müdigkeit",
+     "Schwitzen"
+    ]
+   },
+   "spans": [
+    {
+     "end": 17,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 7,
+     "value": "15.06.2026"
+    },
+    {
+     "end": 50,
+     "identifying": true,
+     "kind": "facility",
+     "start": 32,
+     "value": "Klinikum Tannwalde"
+    },
+    {
+     "end": 54,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 51,
+     "value": "Bob"
+    },
+    {
+     "end": 58,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 55,
+     "value": "Doe"
+    },
+    {
+     "end": 75,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 65,
+     "value": "2026-04-26"
+    },
+    {
+     "end": 94,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 86,
+     "value": "60512102"
+    },
+    {
+     "end": 117,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 114,
+     "value": "Ann"
+    },
+    {
+     "end": 121,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 118,
+     "value": "Doe"
+    },
+    {
+     "end": 129,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 123,
+     "value": "Mutter"
+    },
+    {
+     "end": 140,
+     "identifying": false,
+     "kind": "age",
+     "start": 139,
+     "value": "0"
+    },
+    {
+     "end": 180,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 167,
+     "value": "Kurzatmigkeit"
+    },
+    {
+     "end": 216,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 201,
+     "value": "Angina Pectoris"
+    },
+    {
+     "end": 223,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 218,
+     "value": "I20.9"
+    },
+    {
+     "end": 234,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 231,
+     "value": "Ann"
+    },
+    {
+     "end": 238,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 235,
+     "value": "Doe"
+    },
+    {
+     "end": 276,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 240,
+     "value": "Oberärztin Kinder- und Jugendmedizin"
+    }
+   ],
+   "text": "Datum: 15.06.2026. Einrichtung: Klinikum Tannwalde\nBob Doe (geb. 2026-04-26; Fall-Nr. 60512102)\nIn Begleitung von Ann Doe (Mutter).\nAlter: 0 Jahre. Vorstellungsgrund: Kurzatmigkeit.\nVerdachtsdiagnose: Angina Pectoris [I20.9].\ngez. Ann Doe (Oberärztin Kinder- und Jugendmedizin)"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "Angina Pectoris",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "Kalium",
+       "flag": "Normal",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "Kreatinin",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "Alanin-Aminotransferase (ALT/GPT)",
+       "flag": "Normal",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "Aspartat-Aminotransferase (AST/GOT)",
+       "flag": "Normal",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "Alkalische Phosphatase",
+       "flag": "Normal",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "Freies Thyroxin (fT4)",
+       "flag": "Normal",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "HDL-Cholesterin",
+       "flag": "Normal",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "Kardiologie",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Zweimal täglich",
+       "medication": "Metoprolol",
+       "route": "Orale Gabe",
+       "status": "Frühere Medikation",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "Einmal täglich",
+       "medication": "Amlodipin",
+       "route": "Orale Gabe",
+       "status": "Aktuelle Medikation",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "Bei Bedarf",
+       "medication": "Nitroglycerin",
+       "route": "Sublinguale Gabe",
+       "status": "Frühere Medikation",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "Atorvastatin",
+      "Amlodipin"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "Kurzatmigkeit",
+      "Übelkeit",
+      "Müdigkeit",
+      "Schwitzen"
+     ],
+     "vital_signs": [
+      {
+       "name": "Systolischer Blutdruck",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "Diastolischer Blutdruck",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "Herzfrequenz",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "Atemfrequenz",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "Körpertemperatur",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "Sauerstoffsättigung",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 21,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Klinikum Kiefernfelde"
+     },
+     {
+      "end": 59,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 49,
+      "value": "2026-06-15"
+     },
+     {
+      "end": 69,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 66,
+      "value": "Bob"
+     },
+     {
+      "end": 73,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 70,
+      "value": "Doe"
+     },
+     {
+      "end": 104,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 90,
+      "value": "25. April 2008"
+     },
+     {
+      "end": 132,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 124,
+      "value": "78846905"
+     },
+     {
+      "end": 156,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 153,
+      "value": "Ann"
+     },
+     {
+      "end": 160,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 157,
+      "value": "Doe"
+     },
+     {
+      "end": 171,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 162,
+      "value": "Partnerin"
+     },
+     {
+      "end": 183,
+      "identifying": false,
+      "kind": "age",
+      "start": 181,
+      "value": "18"
+     },
+     {
+      "end": 223,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 210,
+      "value": "Kurzatmigkeit"
+     },
+     {
+      "end": 241,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 238,
+      "value": "176"
+     },
+     {
+      "end": 266,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 251,
+      "value": "Erhöhtes Risiko"
+     },
+     {
+      "end": 294,
+      "identifying": false,
+      "kind": "medication",
+      "start": 284,
+      "value": "Metoprolol"
+     },
+     {
+      "end": 342,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 327,
+      "value": "HDL-Cholesterin"
+     },
+     {
+      "end": 346,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 343,
+      "value": "1,8"
+     },
+     {
+      "end": 383,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 368,
+      "value": "Angina Pectoris"
+     },
+     {
+      "end": 397,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 392,
+      "value": "I20.9"
+     },
+     {
+      "end": 407,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 404,
+      "value": "Ann"
+     },
+     {
+      "end": 411,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 408,
+      "value": "Doe"
+     },
+     {
+      "end": 444,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 413,
+      "value": "Fachärztin für Allgemeinmedizin"
+     }
+    ],
+    "text": "Klinikum Kiefernfelde - Ambulanter Arztbrief vom 2026-06-15\nName: Bob Doe - Geburtsdatum: 25. April 2008 - Patientennummer: 78846905\nFremdanamnese durch Ann Doe (Partnerin).\nAlter: 18 Jahre. Vorstellungsgrund: Kurzatmigkeit.\nAlkohol: ca. 176 g/Woche (Erhöhtes Risiko).\nVormedikation: Metoprolol 100 mg p.o. 1-0-1.\nLaborbefund: HDL-Cholesterin 1,8 mmol/L.\nBeurteilung: Angina Pectoris, ICD-10 I20.9.\ngez. Ann Doe (Fachärztin für Allgemeinmedizin)"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "Screening negativ"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "Bipolare Störung",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "Hämoglobin",
+       "flag": "Normal",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "Leukozytenzahl",
+       "flag": "Normal",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "INR (International Normalized Ratio)",
+       "flag": "Normal",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "Kreatinin",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "Albumin",
+       "flag": "Normal",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "Gesamtcholesterin",
+       "flag": "Normal",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "Psychiatrie",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Zweimal täglich",
+       "medication": "Lamotrigin",
+       "route": "Orale Gabe",
+       "status": "Aktuelle Medikation",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "Zweimal täglich",
+       "medication": "Quetiapin",
+       "route": "Orale Gabe",
+       "status": "Aktuelle Medikation",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "Zweimal täglich",
+       "medication": "Valproat",
+       "route": "Orale Gabe",
+       "status": "Frühere Medikation",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "Einmal täglich",
+       "medication": "Lithium",
+       "route": "Orale Gabe",
+       "status": "Geplante Medikation",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "Lamotrigin",
+      "Olanzapin"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "Stimmungsschwankungen",
+      "Reizbarkeit",
+      "Depression",
+      "Manie"
+     ],
+     "vital_signs": [
+      {
+       "name": "Systolischer Blutdruck",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "Diastolischer Blutdruck",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "Herzfrequenz",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "Atemfrequenz",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "Körpertemperatur",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "Sauerstoffsättigung",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 45,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Medizinisches Versorgungszentrum Kiefernfelde"
+     },
+     {
+      "end": 86,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 73,
+      "value": "15. Juni 2026"
+     },
+     {
+      "end": 90,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 87,
+      "value": "Ann"
+     },
+     {
+      "end": 94,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 91,
+      "value": "Doe"
+     },
+     {
+      "end": 114,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 101,
+      "value": "23. März 1969"
+     },
+     {
+      "end": 133,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 125,
+      "value": "15994039"
+     },
+     {
+      "end": 158,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 155,
+      "value": "Bob"
+     },
+     {
+      "end": 162,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 159,
+      "value": "Doe"
+     },
+     {
+      "end": 171,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 164,
+      "value": "Partner"
+     },
+     {
+      "end": 183,
+      "identifying": false,
+      "kind": "age",
+      "start": 181,
+      "value": "57"
+     },
+     {
+      "end": 220,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 210,
+      "value": "Depression"
+     },
+     {
+      "end": 247,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 244,
+      "value": "280"
+     },
+     {
+      "end": 272,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 257,
+      "value": "Erhöhtes Risiko"
+     },
+     {
+      "end": 294,
+      "identifying": false,
+      "kind": "medication",
+      "start": 286,
+      "value": "Valproat"
+     },
+     {
+      "end": 341,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 327,
+      "value": "Leukozytenzahl"
+     },
+     {
+      "end": 346,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 342,
+      "value": "10,2"
+     },
+     {
+      "end": 388,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 387,
+      "value": "1"
+     },
+     {
+      "end": 438,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 422,
+      "value": "Bipolare Störung"
+     },
+     {
+      "end": 445,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 440,
+      "value": "F31.9"
+     },
+     {
+      "end": 476,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 473,
+      "value": "Bob"
+     },
+     {
+      "end": 480,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 477,
+      "value": "Doe"
+     },
+     {
+      "end": 511,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 482,
+      "value": "Facharzt für Allgemeinmedizin"
+     }
+    ],
+    "text": "Medizinisches Versorgungszentrum Kiefernfelde - Ambulanter Arztbrief vom 15. Juni 2026\nAnn Doe (geb. 23. März 1969; Fall-Nr. 15994039)\nFremdanamnese durch Bob Doe (Partner).\nAlter: 57 Jahre. Vorstellungsgrund: Depression.\nGenussmittel: Alkohol 280 g/Woche (Erhöhtes Risiko).\nAbgesetzt: Valproat 200 mg p.o. 1-0-1.\nLaborbefund: Leukozytenzahl 10,2 x10^9/L.\nStandardisierte Erhebung: CAGE 1/4 (Screening negativ).\nDiagnose: Bipolare Störung (F31.9).\nMit freundlichen Grüßen, Bob Doe, Facharzt für Allgemeinmedizin"
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina Pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Kardiologie",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipin"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Kurzatmigkeit",
+     "Übelkeit",
+     "Müdigkeit",
+     "Schwitzen"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "Migräne",
+    "icd10": "G43.909",
+    "medical_specialty": "Neurologie",
+    "medications": [
+     "Propranolol",
+     "Topiramat",
+     "Sumatriptan"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Kopfschmerzen",
+     "Verschwommenes Sehen",
+     "Schwindel"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "Erektile Dysfunktion",
+    "icd10": "N52.9",
+    "medical_specialty": "Urologie",
+    "medications": [
+     "Vardenafil",
+     "Alprostadil"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Vorzeitige Ejakulation",
+     "Unfähigkeit, Erektion aufrechtzuerhalten",
+     "Müdigkeit",
+     "Reduzierte Libido"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "Stoffmissbrauchsstörung",
+    "icd10": "F19.9",
+    "medical_specialty": "Psychiatrie",
+    "medications": [
+     "Naltrexon",
+     "Methadon"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Toleranz",
+     "Vernachlässigung von Verpflichtungen",
+     "Verlust der Kontrolle",
+     "Entzugserscheinungen"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "Angina Pectoris",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "Kalium",
+     "flag": "Normal",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "Kreatinin",
+     "flag": "Normal",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "Alanin-Aminotransferase (ALT/GPT)",
+     "flag": "Normal",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "Aspartat-Aminotransferase (AST/GOT)",
+     "flag": "Normal",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "Alkalische Phosphatase",
+     "flag": "Normal",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "Freies Thyroxin (fT4)",
+     "flag": "Normal",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "HDL-Cholesterin",
+     "flag": "Normal",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "Kardiologie",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "Zweimal täglich",
+     "medication": "Metoprolol",
+     "route": "Orale Gabe",
+     "status": "Frühere Medikation",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "Einmal täglich",
+     "medication": "Amlodipin",
+     "route": "Orale Gabe",
+     "status": "Aktuelle Medikation",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "Bei Bedarf",
+     "medication": "Nitroglycerin",
+     "route": "Sublinguale Gabe",
+     "status": "Frühere Medikation",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "Atorvastatin",
+    "Amlodipin"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "Kurzatmigkeit",
+    "Übelkeit",
+    "Müdigkeit",
+    "Schwitzen"
+   ],
+   "vital_signs": [
+    {
+     "name": "Systolischer Blutdruck",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "Diastolischer Blutdruck",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "Herzfrequenz",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "Atemfrequenz",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "Körpertemperatur",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "Sauerstoffsättigung",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "Angina Pectoris",
+   9,
+   "999 813 9988"
+  ]
+ },
+ "en_US": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "Consultant General Surgeon",
+   "Staff Nurse",
+   "Consultant Cardiologist"
+  ],
+  "kin": [
+   "Grandfather",
+   "Son"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina Pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiology",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipine"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Shortness of Breath",
+     "Nausea",
+     "Fatigue",
+     "Sweating"
+    ]
+   },
+   "spans": [
+    {
+     "end": 10,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 0,
+     "value": "15/06/2026"
+    },
+    {
+     "end": 55,
+     "identifying": true,
+     "kind": "facility",
+     "start": 30,
+     "value": "Merriton Medical Practice"
+    },
+    {
+     "end": 68,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 65,
+     "value": "Bob"
+    },
+    {
+     "end": 72,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 69,
+     "value": "Doe"
+    },
+    {
+     "end": 89,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 79,
+     "value": "2026-04-26"
+    },
+    {
+     "end": 111,
+     "identifying": true,
+     "kind": "nhs_number",
+     "start": 99,
+     "value": "999 536 4557"
+    },
+    {
+     "end": 126,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 118,
+     "value": "60512102"
+    },
+    {
+     "end": 145,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 142,
+     "value": "Ann"
+    },
+    {
+     "end": 149,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 146,
+     "value": "Doe"
+    },
+    {
+     "end": 157,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 151,
+     "value": "Mother"
+    },
+    {
+     "end": 165,
+     "identifying": false,
+     "kind": "age",
+     "start": 164,
+     "value": "0"
+    },
+    {
+     "end": 190,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 171,
+     "value": "Shortness of Breath"
+    },
+    {
+     "end": 226,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 211,
+     "value": "Angina Pectoris"
+    },
+    {
+     "end": 233,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 228,
+     "value": "I20.9"
+    },
+    {
+     "end": 247,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 244,
+     "value": "Ann"
+    },
+    {
+     "end": 251,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 248,
+     "value": "Doe"
+    },
+    {
+     "end": 277,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 253,
+     "value": "Consultant Paediatrician"
+    }
+   ],
+   "text": "15/06/2026: seen in clinic at Merriton Medical Practice\nPatient: Bob Doe (DOB: 2026-04-26; NHS No: 999 536 4557; MRN: 60512102)\nAttended with Ann Doe (Mother).\nAge 0. PC: Shortness of Breath.\nWorking diagnosis: Angina Pectoris [I20.9].\nSigned: Ann Doe (Consultant Paediatrician)"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "Angina Pectoris",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "Potassium",
+       "flag": "Normal",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "Creatinine",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "Alanine Aminotransferase (ALT)",
+       "flag": "Normal",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "Aspartate Aminotransferase (AST)",
+       "flag": "Normal",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "Alkaline Phosphatase",
+       "flag": "Normal",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "Free Thyroxine (Free T4)",
+       "flag": "Normal",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "HDL Cholesterol",
+       "flag": "Normal",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "Cardiology",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Twice daily",
+       "medication": "Metoprolol",
+       "route": "Oral",
+       "status": "Past",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "Once daily",
+       "medication": "Amlodipine",
+       "route": "Oral",
+       "status": "Current",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "As required",
+       "medication": "Nitroglycerin",
+       "route": "Sublingual",
+       "status": "Past",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "Atorvastatin",
+      "Amlodipine"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "Shortness of Breath",
+      "Nausea",
+      "Fatigue",
+      "Sweating"
+     ],
+     "vital_signs": [
+      {
+       "name": "Systolic Blood Pressure",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "Diastolic Blood Pressure",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "Heart Rate",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "Respiratory Rate",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "Body Temperature",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "Oxygen Saturation",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 22,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Merriton Health Centre"
+     },
+     {
+      "end": 61,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 51,
+      "value": "2026-06-15"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 68,
+      "value": "Bob"
+     },
+     {
+      "end": 75,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 72,
+      "value": "Doe"
+     },
+     {
+      "end": 97,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 84,
+      "value": "25 April 2008"
+     },
+     {
+      "end": 115,
+      "identifying": true,
+      "kind": "nhs_number",
+      "start": 103,
+      "value": "999 684 6970"
+     },
+     {
+      "end": 135,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 127,
+      "value": "78846905"
+     },
+     {
+      "end": 163,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 160,
+      "value": "Ann"
+     },
+     {
+      "end": 167,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 164,
+      "value": "Doe"
+     },
+     {
+      "end": 176,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 169,
+      "value": "Partner"
+     },
+     {
+      "end": 185,
+      "identifying": false,
+      "kind": "age",
+      "start": 183,
+      "value": "18"
+     },
+     {
+      "end": 210,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 191,
+      "value": "Shortness of Breath"
+     },
+     {
+      "end": 223,
+      "identifying": false,
+      "kind": "alcohol_units",
+      "start": 221,
+      "value": "22"
+     },
+     {
+      "end": 251,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 236,
+      "value": "Increasing risk"
+     },
+     {
+      "end": 273,
+      "identifying": false,
+      "kind": "medication",
+      "start": 263,
+      "value": "Metoprolol"
+     },
+     {
+      "end": 310,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 295,
+      "value": "HDL Cholesterol"
+     },
+     {
+      "end": 314,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 311,
+      "value": "1.8"
+     },
+     {
+      "end": 349,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 334,
+      "value": "Angina Pectoris"
+     },
+     {
+      "end": 363,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 358,
+      "value": "I20.9"
+     },
+     {
+      "end": 376,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 373,
+      "value": "Ann"
+     },
+     {
+      "end": 380,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 377,
+      "value": "Doe"
+     },
+     {
+      "end": 402,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 382,
+      "value": "General Practitioner"
+     }
+    ],
+    "text": "Merriton Health Centre - outpatient clinic letter, 2026-06-15\nName: Bob Doe  D.O.B. 25 April 2008  NHS 999 684 6970  Hosp. no. 78846905\nCollateral history from Ann Doe (Partner).\nAge 18. PC: Shortness of Breath.\nAlcohol: 22 units/week (Increasing risk).\nStopped: Metoprolol 100 mg PO BD.\nLabs - HDL Cholesterol 1.8 mmol/L.\nDiagnosis: Angina Pectoris, ICD-10 I20.9.\nSigned: Ann Doe (General Practitioner)"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "Negative screen"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "Bipolar Disorder",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "Hemoglobin",
+       "flag": "Normal",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "White Blood Cell Count",
+       "flag": "Normal",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "INR",
+       "flag": "Normal",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "Creatinine",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "Albumin",
+       "flag": "Normal",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "Total Cholesterol",
+       "flag": "Normal",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "Psychiatry",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Twice daily",
+       "medication": "Lamotrigine",
+       "route": "Oral",
+       "status": "Current",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "Twice daily",
+       "medication": "Quetiapine",
+       "route": "Oral",
+       "status": "Current",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "Twice daily",
+       "medication": "Valproate",
+       "route": "Oral",
+       "status": "Past",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "Once daily",
+       "medication": "Lithium",
+       "route": "Oral",
+       "status": "Future",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "Lamotrigine",
+      "Olanzapine"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "Mood Swings",
+      "Irritability",
+      "Depression",
+      "Mania"
+     ],
+     "vital_signs": [
+      {
+       "name": "Systolic Blood Pressure",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "Diastolic Blood Pressure",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "Heart Rate",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "Respiratory Rate",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "Body Temperature",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "Oxygen Saturation",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 25,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Sallowfield Health Centre"
+     },
+     {
+      "end": 66,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 54,
+      "value": "15 June 2026"
+     },
+     {
+      "end": 79,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 76,
+      "value": "Ann"
+     },
+     {
+      "end": 83,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 80,
+      "value": "Doe"
+     },
+     {
+      "end": 103,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 90,
+      "value": "23 March 1969"
+     },
+     {
+      "end": 125,
+      "identifying": true,
+      "kind": "nhs_number",
+      "start": 113,
+      "value": "999 193 3190"
+     },
+     {
+      "end": 140,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 132,
+      "value": "15994039"
+     },
+     {
+      "end": 169,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 166,
+      "value": "Bob"
+     },
+     {
+      "end": 173,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 170,
+      "value": "Doe"
+     },
+     {
+      "end": 182,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 175,
+      "value": "Partner"
+     },
+     {
+      "end": 191,
+      "identifying": false,
+      "kind": "age",
+      "start": 189,
+      "value": "57"
+     },
+     {
+      "end": 207,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 197,
+      "value": "Depression"
+     },
+     {
+      "end": 216,
+      "identifying": false,
+      "kind": "alcohol_units",
+      "start": 214,
+      "value": "35"
+     },
+     {
+      "end": 238,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 223,
+      "value": "Increasing risk"
+     },
+     {
+      "end": 267,
+      "identifying": false,
+      "kind": "medication",
+      "start": 258,
+      "value": "Valproate"
+     },
+     {
+      "end": 311,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 289,
+      "value": "White Blood Cell Count"
+     },
+     {
+      "end": 316,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 312,
+      "value": "10.2"
+     },
+     {
+      "end": 357,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 356,
+      "value": "1"
+     },
+     {
+      "end": 407,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 391,
+      "value": "Bipolar Disorder"
+     },
+     {
+      "end": 414,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 409,
+      "value": "F31.9"
+     },
+     {
+      "end": 428,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 425,
+      "value": "Bob"
+     },
+     {
+      "end": 432,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 429,
+      "value": "Doe"
+     },
+     {
+      "end": 454,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 434,
+      "value": "General Practitioner"
+     }
+    ],
+    "text": "Sallowfield Health Centre - outpatient clinic letter, 15 June 2026\nPatient: Ann Doe (DOB: 23 March 1969; NHS No: 999 193 3190; MRN: 15994039)\nCollateral history from Bob Doe (Partner).\nAge 57. PC: Depression.\nEtOH 35 u/wk (Increasing risk).\nPast medication: Valproate 200 mg PO BD.\nLabs - White Blood Cell Count 10.2 x10^9/L.\nStandardised assessment: CAGE 1/4 (Negative screen).\nImpression: Bipolar Disorder (F31.9).\nSeen by Bob Doe, General Practitioner."
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina Pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiology",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipine"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Shortness of Breath",
+     "Nausea",
+     "Fatigue",
+     "Sweating"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "Migraine",
+    "icd10": "G43.909",
+    "medical_specialty": "Neurology",
+    "medications": [
+     "Propranolol",
+     "Topiramate",
+     "Sumatriptan"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Headache",
+     "Blurred Vision",
+     "Dizziness"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "Erectile Dysfunction",
+    "icd10": "N52.9",
+    "medical_specialty": "Urology",
+    "medications": [
+     "Vardenafil",
+     "Alprostadil"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Premature Ejaculation",
+     "Inability to Maintain Erection",
+     "Fatigue",
+     "Reduced Libido"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "Substance Use Disorder",
+    "icd10": "F19.9",
+    "medical_specialty": "Psychiatry",
+    "medications": [
+     "Naltrexone",
+     "Methadone"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Tolerance",
+     "Neglect of Responsibilities",
+     "Loss of Control",
+     "Withdrawal Symptoms"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "Angina Pectoris",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "Potassium",
+     "flag": "Normal",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "Creatinine",
+     "flag": "Normal",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "Alanine Aminotransferase (ALT)",
+     "flag": "Normal",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "Aspartate Aminotransferase (AST)",
+     "flag": "Normal",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "Alkaline Phosphatase",
+     "flag": "Normal",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "Free Thyroxine (Free T4)",
+     "flag": "Normal",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "HDL Cholesterol",
+     "flag": "Normal",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "Cardiology",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "Twice daily",
+     "medication": "Metoprolol",
+     "route": "Oral",
+     "status": "Past",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "Once daily",
+     "medication": "Amlodipine",
+     "route": "Oral",
+     "status": "Current",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "As required",
+     "medication": "Nitroglycerin",
+     "route": "Sublingual",
+     "status": "Past",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "Atorvastatin",
+    "Amlodipine"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "Shortness of Breath",
+    "Nausea",
+    "Fatigue",
+    "Sweating"
+   ],
+   "vital_signs": [
+    {
+     "name": "Systolic Blood Pressure",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "Diastolic Blood Pressure",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "Heart Rate",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "Respiratory Rate",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "Body Temperature",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "Oxygen Saturation",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "Angina Pectoris",
+   9,
+   "999 813 9988"
+  ]
+ },
+ "es_ES": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "Médica adjunta de Cirugía General y del Aparato Digestivo",
+   "Enfermero",
+   "Médica adjunta de Cardiología"
+  ],
+  "kin": [
+   "Abuelo",
+   "Hijo"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina de pecho",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiología",
+    "medications": [
+     "Atorvastatina",
+     "Amlodipino"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Disnea",
+     "Náuseas",
+     "Fatiga",
+     "Sudoración"
+    ]
+   },
+   "spans": [
+    {
+     "end": 17,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 7,
+     "value": "15/06/2026"
+    },
+    {
+     "end": 58,
+     "identifying": true,
+     "kind": "facility",
+     "start": 27,
+     "value": "Consultorio Local de Torrealisa"
+    },
+    {
+     "end": 62,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 59,
+     "value": "Bob"
+    },
+    {
+     "end": 66,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 63,
+     "value": "Doe"
+    },
+    {
+     "end": 86,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 76,
+     "value": "26-04-2026"
+    },
+    {
+     "end": 100,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 92,
+     "value": "60512102"
+    },
+    {
+     "end": 115,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 112,
+     "value": "Ann"
+    },
+    {
+     "end": 119,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 116,
+     "value": "Doe"
+    },
+    {
+     "end": 126,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 121,
+     "value": "Madre"
+    },
+    {
+     "end": 136,
+     "identifying": false,
+     "kind": "age",
+     "start": 135,
+     "value": "0"
+    },
+    {
+     "end": 169,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 163,
+     "value": "Disnea"
+    },
+    {
+     "end": 209,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 194,
+     "value": "Angina de pecho"
+    },
+    {
+     "end": 216,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 211,
+     "value": "I20.9"
+    },
+    {
+     "end": 222,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 219,
+     "value": "Ann"
+    },
+    {
+     "end": 226,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 223,
+     "value": "Doe"
+    },
+    {
+     "end": 255,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 228,
+     "value": "Médica adjunta de Pediatría"
+    }
+   ],
+   "text": "Fecha: 15/06/2026. Centro: Consultorio Local de Torrealisa\nBob Doe (F. nac. 26-04-2026; NHC 60512102)\nAcude con Ann Doe (Madre).\nEdad: 0 años. Motivo de consulta: Disnea.\nImpresión diagnóstica: Angina de pecho [I20.9].\nAnn Doe (Médica adjunta de Pediatría)"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "Angina de pecho",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "Potasio",
+       "flag": "Normal",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "Creatinina",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "Alanina aminotransferasa (ALT)",
+       "flag": "Normal",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "Aspartato aminotransferasa (AST)",
+       "flag": "Normal",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "Fosfatasa alcalina",
+       "flag": "Normal",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "Tiroxina libre (T4 libre)",
+       "flag": "Normal",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "Colesterol HDL",
+       "flag": "Normal",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "Cardiología",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Dos veces al día",
+       "medication": "Metoprolol",
+       "route": "Vía oral",
+       "status": "Tratamiento previo",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "Una vez al día",
+       "medication": "Amlodipino",
+       "route": "Vía oral",
+       "status": "Tratamiento actual",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "Si precisa",
+       "medication": "Nitroglicerina",
+       "route": "Vía sublingual",
+       "status": "Tratamiento previo",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "Atorvastatina",
+      "Amlodipino"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "Disnea",
+      "Náuseas",
+      "Fatiga",
+      "Sudoración"
+     ],
+     "vital_signs": [
+      {
+       "name": "Presión arterial sistólica",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "Presión arterial diastólica",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "Frecuencia cardíaca",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "Frecuencia respiratoria",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "Temperatura corporal",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "Saturación de oxígeno",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 30,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Consultorio Local de Sotoalbar"
+     },
+     {
+      "end": 63,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 53,
+      "value": "15-06-2026"
+     },
+     {
+      "end": 75,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 72,
+      "value": "Bob"
+     },
+     {
+      "end": 79,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 76,
+      "value": "Doe"
+     },
+     {
+      "end": 113,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 94,
+      "value": "25 de abril de 2008"
+     },
+     {
+      "end": 149,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 141,
+      "value": "78846905"
+     },
+     {
+      "end": 178,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 175,
+      "value": "Ann"
+     },
+     {
+      "end": 182,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 179,
+      "value": "Doe"
+     },
+     {
+      "end": 190,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 184,
+      "value": "Pareja"
+     },
+     {
+      "end": 201,
+      "identifying": false,
+      "kind": "age",
+      "start": 199,
+      "value": "18"
+     },
+     {
+      "end": 234,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 228,
+      "value": "Disnea"
+     },
+     {
+      "end": 248,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 245,
+      "value": "176"
+     },
+     {
+      "end": 275,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 259,
+      "value": "Riesgo creciente"
+     },
+     {
+      "end": 298,
+      "identifying": false,
+      "kind": "medication",
+      "start": 288,
+      "value": "Metoprolol"
+     },
+     {
+      "end": 361,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 347,
+      "value": "Colesterol HDL"
+     },
+     {
+      "end": 365,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 362,
+      "value": "1,8"
+     },
+     {
+      "end": 402,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 387,
+      "value": "Angina de pecho"
+     },
+     {
+      "end": 416,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 411,
+      "value": "I20.9"
+     },
+     {
+      "end": 421,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 418,
+      "value": "Ann"
+     },
+     {
+      "end": 425,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 422,
+      "value": "Doe"
+     },
+     {
+      "end": 444,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 427,
+      "value": "Médica de familia"
+     }
+    ],
+    "text": "Consultorio Local de Sotoalbar. Informe de consulta, 15-06-2026\nNombre: Bob Doe - Nacimiento: 25 de abril de 2008 - N.º de historia clínica: 78846905\nInformación aportada por Ann Doe (Pareja).\nEdad: 18 años. Motivo de consulta: Disnea.\nAlcohol: 176 g/semana (Riesgo creciente).\nHa tomado Metoprolol 100 mg VO cada 12 h anteriormente.\nLaboratorio: Colesterol HDL 1,8 mmol/L.\nDiagnóstico: Angina de pecho, CIE-10 I20.9.\nAnn Doe (Médica de familia)"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "Cribado negativo"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "Trastorno bipolar",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "Hemoglobina",
+       "flag": "Normal",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "Recuento de leucocitos",
+       "flag": "Normal",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "INR (razón internacional normalizada)",
+       "flag": "Normal",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "Creatinina",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "Albúmina",
+       "flag": "Normal",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "Colesterol total",
+       "flag": "Normal",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "Psiquiatría",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Dos veces al día",
+       "medication": "Lamotrigina",
+       "route": "Vía oral",
+       "status": "Tratamiento actual",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "Dos veces al día",
+       "medication": "Quetiapina",
+       "route": "Vía oral",
+       "status": "Tratamiento actual",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "Dos veces al día",
+       "medication": "Valproato",
+       "route": "Vía oral",
+       "status": "Tratamiento previo",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "Una vez al día",
+       "medication": "Litio",
+       "route": "Vía oral",
+       "status": "Tratamiento previsto",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "Lamotrigina",
+      "Olanzapina"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "Cambios de humor",
+      "Irritabilidad",
+      "Depresión",
+      "Manía"
+     ],
+     "vital_signs": [
+      {
+       "name": "Presión arterial sistólica",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "Presión arterial diastólica",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "Frecuencia cardíaca",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "Frecuencia respiratoria",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "Temperatura corporal",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "Saturación de oxígeno",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 29,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Hospital General de Sotoalbar"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 52,
+      "value": "15 de junio de 2026"
+     },
+     {
+      "end": 75,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 72,
+      "value": "Ann"
+     },
+     {
+      "end": 79,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 76,
+      "value": "Doe"
+     },
+     {
+      "end": 108,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 89,
+      "value": "23 de marzo de 1969"
+     },
+     {
+      "end": 122,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 114,
+      "value": "15994039"
+     },
+     {
+      "end": 152,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 149,
+      "value": "Bob"
+     },
+     {
+      "end": 156,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 153,
+      "value": "Doe"
+     },
+     {
+      "end": 164,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 158,
+      "value": "Pareja"
+     },
+     {
+      "end": 175,
+      "identifying": false,
+      "kind": "age",
+      "start": 173,
+      "value": "57"
+     },
+     {
+      "end": 211,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 202,
+      "value": "Depresión"
+     },
+     {
+      "end": 241,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 238,
+      "value": "280"
+     },
+     {
+      "end": 268,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 252,
+      "value": "Riesgo creciente"
+     },
+     {
+      "end": 304,
+      "identifying": false,
+      "kind": "medication",
+      "start": 295,
+      "value": "Valproato"
+     },
+     {
+      "end": 361,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 339,
+      "value": "Recuento de leucocitos"
+     },
+     {
+      "end": 366,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 362,
+      "value": "10,2"
+     },
+     {
+      "end": 408,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 407,
+      "value": "1"
+     },
+     {
+      "end": 464,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 447,
+      "value": "Trastorno bipolar"
+     },
+     {
+      "end": 471,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 466,
+      "value": "F31.9"
+     },
+     {
+      "end": 490,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 487,
+      "value": "Bob"
+     },
+     {
+      "end": 494,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 491,
+      "value": "Doe"
+     },
+     {
+      "end": 513,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 496,
+      "value": "Médico de familia"
+     }
+    ],
+    "text": "Hospital General de Sotoalbar. Informe de consulta, 15 de junio de 2026\nAnn Doe (F. nac. 23 de marzo de 1969; NHC 15994039)\nInformación aportada por Bob Doe (Pareja).\nEdad: 57 años. Motivo de consulta: Depresión.\nHábitos tóxicos: alcohol 280 g/semana (Riesgo creciente).\nTratamiento suspendido: Valproato 200 mg VO cada 12 h.\nLaboratorio: Recuento de leucocitos 10,2 x10^9/L.\nValoración estandarizada: CAGE 1/4 (Cribado negativo).\nJuicio clínico: Trastorno bipolar (F31.9).\nProfesional: Bob Doe, Médico de familia."
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina de pecho",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiología",
+    "medications": [
+     "Atorvastatina",
+     "Amlodipino"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Disnea",
+     "Náuseas",
+     "Fatiga",
+     "Sudoración"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "Migraña",
+    "icd10": "G43.909",
+    "medical_specialty": "Neurología",
+    "medications": [
+     "Propranolol",
+     "Topiramato",
+     "Sumatriptán"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Cefalea",
+     "Visión borrosa",
+     "Mareo"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "Disfunción eréctil",
+    "icd10": "N52.9",
+    "medical_specialty": "Urología",
+    "medications": [
+     "Vardenafilo",
+     "Alprostadil"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Eyaculación prematura",
+     "Incapacidad para mantener la erección",
+     "Fatiga",
+     "Libido reducida"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "Trastorno por uso de sustancias",
+    "icd10": "F19.9",
+    "medical_specialty": "Psiquiatría",
+    "medications": [
+     "Naltrexona",
+     "Metadona"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Tolerancia",
+     "Abandono de responsabilidades",
+     "Pérdida de control",
+     "Síntomas de abstinencia"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "Angina de pecho",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "Potasio",
+     "flag": "Normal",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "Creatinina",
+     "flag": "Normal",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "Alanina aminotransferasa (ALT)",
+     "flag": "Normal",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "Aspartato aminotransferasa (AST)",
+     "flag": "Normal",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "Fosfatasa alcalina",
+     "flag": "Normal",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "Tiroxina libre (T4 libre)",
+     "flag": "Normal",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "Colesterol HDL",
+     "flag": "Normal",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "Cardiología",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "Dos veces al día",
+     "medication": "Metoprolol",
+     "route": "Vía oral",
+     "status": "Tratamiento previo",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "Una vez al día",
+     "medication": "Amlodipino",
+     "route": "Vía oral",
+     "status": "Tratamiento actual",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "Si precisa",
+     "medication": "Nitroglicerina",
+     "route": "Vía sublingual",
+     "status": "Tratamiento previo",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "Atorvastatina",
+    "Amlodipino"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "Disnea",
+    "Náuseas",
+    "Fatiga",
+    "Sudoración"
+   ],
+   "vital_signs": [
+    {
+     "name": "Presión arterial sistólica",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "Presión arterial diastólica",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "Frecuencia cardíaca",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "Frecuencia respiratoria",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "Temperatura corporal",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "Saturación de oxígeno",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "Angina de pecho",
+   9,
+   "999 813 9988"
+  ]
+ },
+ "fr_FR": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "Praticienne hospitalière en chirurgie viscérale et digestive",
+   "Infirmier diplômé d'État",
+   "Praticienne hospitalière en cardiologie"
+  ],
+  "kin": [
+   "Grand-père",
+   "Fils"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angine de poitrine",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiologie",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipine"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Essoufflement",
+     "Nausées",
+     "Fatigue",
+     "Sudation"
+    ]
+   },
+   "spans": [
+    {
+     "end": 17,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 7,
+     "value": "15/06/2026"
+    },
+    {
+     "end": 61,
+     "identifying": true,
+     "kind": "facility",
+     "start": 35,
+     "value": "Hôpital local de Sermonval"
+    },
+    {
+     "end": 65,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 62,
+     "value": "Bob"
+    },
+    {
+     "end": 69,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 66,
+     "value": "Doe"
+    },
+    {
+     "end": 85,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 75,
+     "value": "26-04-2026"
+    },
+    {
+     "end": 100,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 92,
+     "value": "60512102"
+    },
+    {
+     "end": 120,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 117,
+     "value": "Ann"
+    },
+    {
+     "end": 124,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 121,
+     "value": "Doe"
+    },
+    {
+     "end": 130,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 126,
+     "value": "Mère"
+    },
+    {
+     "end": 140,
+     "identifying": false,
+     "kind": "age",
+     "start": 139,
+     "value": "0"
+    },
+    {
+     "end": 167,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 154,
+     "value": "Essoufflement"
+    },
+    {
+     "end": 212,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 194,
+     "value": "Angine de poitrine"
+    },
+    {
+     "end": 219,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 214,
+     "value": "I20.9"
+    },
+    {
+     "end": 233,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 230,
+     "value": "Ann"
+    },
+    {
+     "end": 237,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 234,
+     "value": "Doe"
+    },
+    {
+     "end": 276,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 239,
+     "value": "Praticienne hospitalière en pédiatrie"
+    }
+   ],
+   "text": "Date : 15/06/2026. Établissement : Hôpital local de Sermonval\nBob Doe (DDN 26-04-2026 ; IPP 60512102)\nAccompagnant : Ann Doe (Mère).\nÂge : 0 ans. Motif : Essoufflement.\nHypothèse diagnostique : Angine de poitrine [I20.9].\nSigné : Ann Doe (Praticienne hospitalière en pédiatrie)"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "Angine de poitrine",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "Potassium",
+       "flag": "Normal",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "Créatinine",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "Alanine aminotransférase (ALAT)",
+       "flag": "Normal",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "Aspartate aminotransférase (ASAT)",
+       "flag": "Normal",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "Phosphatases alcalines",
+       "flag": "Normal",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "Thyroxine libre (T4 libre)",
+       "flag": "Normal",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "Cholestérol HDL",
+       "flag": "Normal",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "Cardiologie",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Deux fois par jour",
+       "medication": "Metoprolol",
+       "route": "Voie orale",
+       "status": "Traitement passé",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "Une fois par jour",
+       "medication": "Amlodipine",
+       "route": "Voie orale",
+       "status": "Traitement en cours",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "Si besoin",
+       "medication": "Nitroglycerin",
+       "route": "Voie sublinguale",
+       "status": "Traitement passé",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "Atorvastatin",
+      "Amlodipine"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "Essoufflement",
+      "Nausées",
+      "Fatigue",
+      "Sudation"
+     ],
+     "vital_signs": [
+      {
+       "name": "Pression artérielle systolique",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "Pression artérielle diastolique",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "Fréquence cardiaque",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "Fréquence respiratoire",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "Température corporelle",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "Saturation en oxygène",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 26,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Hôpital local de Sauvelieu"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 61,
+      "value": "15-06-2026"
+     },
+     {
+      "end": 81,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 78,
+      "value": "Bob"
+     },
+     {
+      "end": 85,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 82,
+      "value": "Doe"
+     },
+     {
+      "end": 121,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 108,
+      "value": "25 avril 2008"
+     },
+     {
+      "end": 148,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 140,
+      "value": "78846905"
+     },
+     {
+      "end": 187,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 184,
+      "value": "Ann"
+     },
+     {
+      "end": 191,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 188,
+      "value": "Doe"
+     },
+     {
+      "end": 201,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 193,
+      "value": "Compagne"
+     },
+     {
+      "end": 212,
+      "identifying": false,
+      "kind": "age",
+      "start": 210,
+      "value": "18"
+     },
+     {
+      "end": 239,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 226,
+      "value": "Essoufflement"
+     },
+     {
+      "end": 253,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 250,
+      "value": "176"
+     },
+     {
+      "end": 281,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 265,
+      "value": "Risque croissant"
+     },
+     {
+      "end": 323,
+      "identifying": false,
+      "kind": "medication",
+      "start": 313,
+      "value": "Metoprolol"
+     },
+     {
+      "end": 374,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 359,
+      "value": "Cholestérol HDL"
+     },
+     {
+      "end": 378,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 375,
+      "value": "1,8"
+     },
+     {
+      "end": 418,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 400,
+      "value": "Angine de poitrine"
+     },
+     {
+      "end": 432,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 427,
+      "value": "I20.9"
+     },
+     {
+      "end": 445,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 442,
+      "value": "Ann"
+     },
+     {
+      "end": 449,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 446,
+      "value": "Doe"
+     },
+     {
+      "end": 470,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 451,
+      "value": "Médecin généraliste"
+     }
+    ],
+    "text": "Hôpital local de Sauvelieu - Compte rendu de consultation du 15-06-2026\nNom : Bob Doe - Date de naissance : 25 avril 2008 - N° de dossier : 78846905\nInformations recueillies auprès de Ann Doe (Compagne).\nÂge : 18 ans. Motif : Essoufflement.\nAlcool : 176 g/semaine (Risque croissant).\nAntécédent de traitement par Metoprolol 100 mg per os 2 fois/j.\nBiologie : Cholestérol HDL 1,8 mmol/L.\nDiagnostic : Angine de poitrine, CIM-10 I20.9.\nSigné : Ann Doe (Médecin généraliste)"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "Dépistage négatif"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "Trouble bipolaire",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "Hémoglobine",
+       "flag": "Normal",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "Numération leucocytaire",
+       "flag": "Normal",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "INR (rapport international normalisé)",
+       "flag": "Normal",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "Créatinine",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "Albumine",
+       "flag": "Normal",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "Cholestérol total",
+       "flag": "Normal",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "Psychiatrie",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Deux fois par jour",
+       "medication": "Lamotrigine",
+       "route": "Voie orale",
+       "status": "Traitement en cours",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "Deux fois par jour",
+       "medication": "Quetiapine",
+       "route": "Voie orale",
+       "status": "Traitement en cours",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "Deux fois par jour",
+       "medication": "Valproate",
+       "route": "Voie orale",
+       "status": "Traitement passé",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "Une fois par jour",
+       "medication": "Lithium",
+       "route": "Voie orale",
+       "status": "Traitement à venir",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "Lamotrigine",
+      "Olanzapine"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "Sautes d'humeur",
+      "Irritabilité",
+      "Dépression",
+      "Manie"
+     ],
+     "vital_signs": [
+      {
+       "name": "Pression artérielle systolique",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "Pression artérielle diastolique",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "Fréquence cardiaque",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "Fréquence respiratoire",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "Température corporelle",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "Saturation en oxygène",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 25,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Polyclinique de Sauvelieu"
+     },
+     {
+      "end": 72,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 60,
+      "value": "15 juin 2026"
+     },
+     {
+      "end": 76,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 73,
+      "value": "Ann"
+     },
+     {
+      "end": 80,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 77,
+      "value": "Doe"
+     },
+     {
+      "end": 98,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 86,
+      "value": "23 mars 1969"
+     },
+     {
+      "end": 113,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 105,
+      "value": "15994039"
+     },
+     {
+      "end": 153,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 150,
+      "value": "Bob"
+     },
+     {
+      "end": 157,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 154,
+      "value": "Doe"
+     },
+     {
+      "end": 168,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 159,
+      "value": "Compagnon"
+     },
+     {
+      "end": 179,
+      "identifying": false,
+      "kind": "age",
+      "start": 177,
+      "value": "57"
+     },
+     {
+      "end": 203,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 193,
+      "value": "Dépression"
+     },
+     {
+      "end": 227,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 224,
+      "value": "280"
+     },
+     {
+      "end": 255,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 239,
+      "value": "Risque croissant"
+     },
+     {
+      "end": 287,
+      "identifying": false,
+      "kind": "medication",
+      "start": 278,
+      "value": "Valproate"
+     },
+     {
+      "end": 346,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 323,
+      "value": "Numération leucocytaire"
+     },
+     {
+      "end": 351,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 347,
+      "value": "10,2"
+     },
+     {
+      "end": 393,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 392,
+      "value": "1"
+     },
+     {
+      "end": 454,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 437,
+      "value": "Trouble bipolaire"
+     },
+     {
+      "end": 461,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 456,
+      "value": "F31.9"
+     },
+     {
+      "end": 478,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 475,
+      "value": "Bob"
+     },
+     {
+      "end": 482,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 479,
+      "value": "Doe"
+     },
+     {
+      "end": 503,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 484,
+      "value": "Médecin généraliste"
+     }
+    ],
+    "text": "Polyclinique de Sauvelieu - Compte rendu de consultation du 15 juin 2026\nAnn Doe (DDN 23 mars 1969 ; IPP 15994039)\nInformations recueillies auprès de Bob Doe (Compagnon).\nÂge : 57 ans. Motif : Dépression.\nHabitudes : alcool 280 g/semaine (Risque croissant).\nTraitement arrêté : Valproate 200 mg per os 2 fois/j.\nBiologie : Numération leucocytaire 10,2 x10^9/L.\nÉvaluation standardisée : CAGE 1/4 (Dépistage négatif).\nDiagnostic retenu : Trouble bipolaire (F31.9).\nRédigé par Bob Doe, Médecin généraliste."
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angine de poitrine",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiologie",
+    "medications": [
+     "Atorvastatin",
+     "Amlodipine"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Essoufflement",
+     "Nausées",
+     "Fatigue",
+     "Sudation"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "Migraine",
+    "icd10": "G43.909",
+    "medical_specialty": "Neurologie",
+    "medications": [
+     "Propranolol",
+     "Topiramate",
+     "Sumatriptan"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Céphalées",
+     "Vision floue",
+     "Vertiges"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "Dysfonction érectile",
+    "icd10": "N52.9",
+    "medical_specialty": "Urologie",
+    "medications": [
+     "Vardenafil",
+     "Alprostadil"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Éjaculation prématurée",
+     "Incapacité à maintenir l'érection",
+     "Fatigue",
+     "Libido réduite"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "Trouble lié à l'usage de substances",
+    "icd10": "F19.9",
+    "medical_specialty": "Psychiatrie",
+    "medications": [
+     "Naltrexone",
+     "Methadone"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Tolérance",
+     "Négligence des responsabilités",
+     "Perte de contrôle",
+     "Symptômes de sevrage"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "Angine de poitrine",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "Potassium",
+     "flag": "Normal",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "Créatinine",
+     "flag": "Normal",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "Alanine aminotransférase (ALAT)",
+     "flag": "Normal",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "Aspartate aminotransférase (ASAT)",
+     "flag": "Normal",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "Phosphatases alcalines",
+     "flag": "Normal",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "Thyroxine libre (T4 libre)",
+     "flag": "Normal",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "Cholestérol HDL",
+     "flag": "Normal",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "Cardiologie",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "Deux fois par jour",
+     "medication": "Metoprolol",
+     "route": "Voie orale",
+     "status": "Traitement passé",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "Une fois par jour",
+     "medication": "Amlodipine",
+     "route": "Voie orale",
+     "status": "Traitement en cours",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "Si besoin",
+     "medication": "Nitroglycerin",
+     "route": "Voie sublinguale",
+     "status": "Traitement passé",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "Atorvastatin",
+    "Amlodipine"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "Essoufflement",
+    "Nausées",
+    "Fatigue",
+    "Sudation"
+   ],
+   "vital_signs": [
+    {
+     "name": "Pression artérielle systolique",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "Pression artérielle diastolique",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "Fréquence cardiaque",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "Fréquence respiratoire",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "Température corporelle",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "Saturation en oxygène",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "Angine de poitrine",
+   9,
+   "999 813 9988"
+  ]
+ },
+ "pt_BR": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "Cirurgiã geral",
+   "Enfermeiro",
+   "Médica cardiologista"
+  ],
+  "kin": [
+   "Avô",
+   "Filho"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiologia",
+    "medications": [
+     "Atorvastatina",
+     "Anlodipina"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Falta de ar",
+     "Náusea",
+     "Fadiga",
+     "Sudorese"
+    ]
+   },
+   "spans": [
+    {
+     "end": 16,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 6,
+     "value": "15/06/2026"
+    },
+    {
+     "end": 52,
+     "identifying": true,
+     "kind": "facility",
+     "start": 27,
+     "value": "Policlínica Cerro Dourado"
+    },
+    {
+     "end": 56,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 53,
+     "value": "Bob"
+    },
+    {
+     "end": 60,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 57,
+     "value": "Doe"
+    },
+    {
+     "end": 75,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 65,
+     "value": "26.04.2026"
+    },
+    {
+     "end": 99,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 91,
+     "value": "60512102"
+    },
+    {
+     "end": 118,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 115,
+     "value": "Ann"
+    },
+    {
+     "end": 122,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 119,
+     "value": "Doe"
+    },
+    {
+     "end": 127,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 124,
+     "value": "Mãe"
+    },
+    {
+     "end": 138,
+     "identifying": false,
+     "kind": "age",
+     "start": 137,
+     "value": "0"
+    },
+    {
+     "end": 160,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 149,
+     "value": "Falta de ar"
+    },
+    {
+     "end": 181,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 166,
+     "value": "Angina pectoris"
+    },
+    {
+     "end": 188,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 183,
+     "value": "I20.9"
+    },
+    {
+     "end": 204,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 201,
+     "value": "Ann"
+    },
+    {
+     "end": 208,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 205,
+     "value": "Doe"
+    },
+    {
+     "end": 225,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 210,
+     "value": "Médica pediatra"
+    }
+   ],
+   "text": "Data: 15/06/2026. Unidade: Policlínica Cerro Dourado\nBob Doe (DN 26.04.2026; prontuário nº 60512102)\nComparece com Ann Doe (Mãe).\nIdade: 0 anos. QP: Falta de ar.\nHD: Angina pectoris [I20.9].\nAssinado: Ann Doe (Médica pediatra)"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "Angina pectoris",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "Potássio",
+       "flag": "Normal",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "Creatinina",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "Alanina aminotransferase (ALT/TGP)",
+       "flag": "Normal",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "Aspartato aminotransferase (AST/TGO)",
+       "flag": "Normal",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "Fosfatase alcalina",
+       "flag": "Normal",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "Tiroxina livre (T4 livre)",
+       "flag": "Normal",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "Colesterol HDL",
+       "flag": "Normal",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "Cardiologia",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Duas vezes ao dia",
+       "medication": "Metoprolol",
+       "route": "Via oral",
+       "status": "Uso anterior",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "Uma vez ao dia",
+       "medication": "Anlodipina",
+       "route": "Via oral",
+       "status": "Uso atual",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "Se necessário",
+       "medication": "Nitroglicerina",
+       "route": "Via sublingual",
+       "status": "Uso anterior",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "Atorvastatina",
+      "Anlodipina"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "Falta de ar",
+      "Náusea",
+      "Fadiga",
+      "Sudorese"
+     ],
+     "vital_signs": [
+      {
+       "name": "Pressão arterial sistólica",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "Pressão arterial diastólica",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "Frequência cardíaca",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "Frequência respiratória",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "Temperatura corporal",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "Saturação de oxigênio",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 27,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "Policlínica Campo Alvorecer"
+     },
+     {
+      "end": 63,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 53,
+      "value": "15.06.2026"
+     },
+     {
+      "end": 73,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 70,
+      "value": "Bob"
+     },
+     {
+      "end": 77,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 74,
+      "value": "Doe"
+     },
+     {
+      "end": 111,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 92,
+      "value": "25 de abril de 2008"
+     },
+     {
+      "end": 132,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 124,
+      "value": "78846905"
+     },
+     {
+      "end": 163,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 160,
+      "value": "Ann"
+     },
+     {
+      "end": 167,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 164,
+      "value": "Doe"
+     },
+     {
+      "end": 180,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 169,
+      "value": "Companheira"
+     },
+     {
+      "end": 192,
+      "identifying": false,
+      "kind": "age",
+      "start": 190,
+      "value": "18"
+     },
+     {
+      "end": 214,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 203,
+      "value": "Falta de ar"
+     },
+     {
+      "end": 229,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 226,
+      "value": "176"
+     },
+     {
+      "end": 255,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 240,
+      "value": "Risco crescente"
+     },
+     {
+      "end": 288,
+      "identifying": false,
+      "kind": "medication",
+      "start": 278,
+      "value": "Metoprolol"
+     },
+     {
+      "end": 334,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 320,
+      "value": "Colesterol HDL"
+     },
+     {
+      "end": 338,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 335,
+      "value": "1,8"
+     },
+     {
+      "end": 375,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 360,
+      "value": "Angina pectoris"
+     },
+     {
+      "end": 389,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 384,
+      "value": "I20.9"
+     },
+     {
+      "end": 404,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 401,
+      "value": "Ann"
+     },
+     {
+      "end": 408,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 405,
+      "value": "Doe"
+     },
+     {
+      "end": 440,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 410,
+      "value": "Médica de família e comunidade"
+     }
+    ],
+    "text": "Policlínica Campo Alvorecer - Evolução ambulatorial, 15.06.2026\nNome: Bob Doe - Nascimento: 25 de abril de 2008 - Registro: 78846905\nInformações fornecidas por Ann Doe (Companheira).\nIdade: 18 anos. QP: Falta de ar.\nEtilismo: 176 g/semana (Risco crescente).\nMedicação suspensa: Metoprolol 100 mg VO 12/12h.\nLaboratório: Colesterol HDL 1,8 mmol/L.\nDiagnóstico: Angina pectoris, CID-10 I20.9.\nAssinado: Ann Doe (Médica de família e comunidade)"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "Rastreio negativo"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "Transtorno bipolar",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "Hemoglobina",
+       "flag": "Normal",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "Contagem de leucócitos",
+       "flag": "Normal",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "INR (RNI)",
+       "flag": "Normal",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "Creatinina",
+       "flag": "Normal",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "Albumina",
+       "flag": "Normal",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "Colesterol total",
+       "flag": "Normal",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "Psiquiatria",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "Duas vezes ao dia",
+       "medication": "Lamotrigina",
+       "route": "Via oral",
+       "status": "Uso atual",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "Duas vezes ao dia",
+       "medication": "Quetiapina",
+       "route": "Via oral",
+       "status": "Uso atual",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "Duas vezes ao dia",
+       "medication": "Valproato",
+       "route": "Via oral",
+       "status": "Uso anterior",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "Uma vez ao dia",
+       "medication": "Lítio",
+       "route": "Via oral",
+       "status": "Uso planejado",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "Lamotrigina",
+      "Olanzapina"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "Oscilações de humor",
+      "Irritabilidade",
+      "Depressão",
+      "Mania"
+     ],
+     "vital_signs": [
+      {
+       "name": "Pressão arterial sistólica",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "Pressão arterial diastólica",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "Frequência cardíaca",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "Frequência respiratória",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "Temperatura corporal",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "Saturação de oxigênio",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 48,
+      "identifying": true,
+      "kind": "facility",
+      "start": 15,
+      "value": "Hospital Regional de Várzea Mansa"
+     },
+     {
+      "end": 61,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 51,
+      "value": "15/06/2026"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 68,
+      "value": "Ann"
+     },
+     {
+      "end": 75,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 72,
+      "value": "Doe"
+     },
+     {
+      "end": 100,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 90,
+      "value": "23/03/1969"
+     },
+     {
+      "end": 121,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 113,
+      "value": "91890761"
+     },
+     {
+      "end": 152,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 149,
+      "value": "Bob"
+     },
+     {
+      "end": 156,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 153,
+      "value": "Doe"
+     },
+     {
+      "end": 169,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 158,
+      "value": "Companheiro"
+     },
+     {
+      "end": 180,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 177,
+      "value": "Doe"
+     },
+     {
+      "end": 184,
+      "identifying": false,
+      "kind": "age",
+      "start": 182,
+      "value": "57"
+     },
+     {
+      "end": 214,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 200,
+      "value": "Irritabilidade"
+     },
+     {
+      "end": 228,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 226,
+      "value": "16"
+     },
+     {
+      "end": 250,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 239,
+      "value": "Baixo risco"
+     },
+     {
+      "end": 274,
+      "identifying": false,
+      "kind": "medication",
+      "start": 263,
+      "value": "Lamotrigina"
+     },
+     {
+      "end": 322,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 314,
+      "value": "Albumina"
+     },
+     {
+      "end": 325,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 323,
+      "value": "43"
+     },
+     {
+      "end": 354,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 353,
+      "value": "1"
+     },
+     {
+      "end": 400,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 382,
+      "value": "Transtorno bipolar"
+     },
+     {
+      "end": 407,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 402,
+      "value": "F31.9"
+     },
+     {
+      "end": 439,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 436,
+      "value": "Bob"
+     },
+     {
+      "end": 443,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 440,
+      "value": "Doe"
+     },
+     {
+      "end": 475,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 445,
+      "value": "Médico de família e comunidade"
+     }
+    ],
+    "text": "Nota clínica - Hospital Regional de Várzea Mansa - 15/06/2026\nNome: Ann Doe - Nascimento: 23/03/1969 - Registro: 91890761\nInformações fornecidas por Bob Doe (Companheiro).\nSra. Doe (57 anos). Queixa: Irritabilidade.\nEtilismo: 16 g/semana (Baixo risco).\nEm uso de Lamotrigina 100 mg VO 12/12h.\nResultados recentes: Albumina 43 g/L.\nEscala aplicada: CAGE 1/4 (Rastreio negativo).\nHD: Transtorno bipolar [F31.9].\nProfissional responsável: Bob Doe, Médico de família e comunidade."
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "Angina pectoris",
+    "icd10": "I20.9",
+    "medical_specialty": "Cardiologia",
+    "medications": [
+     "Atorvastatina",
+     "Anlodipina"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Falta de ar",
+     "Náusea",
+     "Fadiga",
+     "Sudorese"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "Enxaqueca",
+    "icd10": "G43.909",
+    "medical_specialty": "Neurologia",
+    "medications": [
+     "Propranolol",
+     "Topiramato",
+     "Sumatriptano"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Dor de cabeça",
+     "Visão turva",
+     "Tontura"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "Disfunção erétil",
+    "icd10": "N52.9",
+    "medical_specialty": "Urologia",
+    "medications": [
+     "Vardenafila",
+     "Alprostadil"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "Ejaculação precoce",
+     "Incapacidade de manter ereção",
+     "Fadiga",
+     "Libido reduzida"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "Transtorno por uso de substâncias",
+    "icd10": "F19.9",
+    "medical_specialty": "Psiquiatria",
+    "medications": [
+     "Naltrexona",
+     "Metadona"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "Tolerância",
+     "Negligência de responsabilidades",
+     "Perda de controle",
+     "Sintomas de abstinência"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "Angina pectoris",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "Potássio",
+     "flag": "Normal",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "Creatinina",
+     "flag": "Normal",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "Alanina aminotransferase (ALT/TGP)",
+     "flag": "Normal",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "Aspartato aminotransferase (AST/TGO)",
+     "flag": "Normal",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "Fosfatase alcalina",
+     "flag": "Normal",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "Tiroxina livre (T4 livre)",
+     "flag": "Normal",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "Colesterol HDL",
+     "flag": "Normal",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "Cardiologia",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "Duas vezes ao dia",
+     "medication": "Metoprolol",
+     "route": "Via oral",
+     "status": "Uso anterior",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "Uma vez ao dia",
+     "medication": "Anlodipina",
+     "route": "Via oral",
+     "status": "Uso atual",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "Se necessário",
+     "medication": "Nitroglicerina",
+     "route": "Via sublingual",
+     "status": "Uso anterior",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "Atorvastatina",
+    "Anlodipina"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "Falta de ar",
+    "Náusea",
+    "Fadiga",
+    "Sudorese"
+   ],
+   "vital_signs": [
+    {
+     "name": "Pressão arterial sistólica",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "Pressão arterial diastólica",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "Frequência cardíaca",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "Frequência respiratória",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "Temperatura corporal",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "Saturação de oxigênio",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "Angina pectoris",
+   9,
+   "999 813 9988"
+  ]
+ },
+ "zh_CN": {
+  "body_measurements": [
+   {
+    "bmi": 27.3,
+    "height_cm": 165.8,
+    "weight_kg": 75.1
+   },
+   {
+    "bmi": 25.6,
+    "height_cm": 163.5,
+    "weight_kg": 68.4
+   }
+  ],
+  "job_titles": [
+   "普通外科主任医师",
+   "护士",
+   "心血管内科主任医师"
+  ],
+  "kin": [
+   "祖父",
+   "儿子"
+  ],
+  "note_about_a_patient": {
+   "patient": {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "心绞痛",
+    "icd10": "I20.9",
+    "medical_specialty": "心脏科",
+    "medications": [
+     "阿托伐他汀",
+     "氨氯地平"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "呼吸短促",
+     "恶心",
+     "疲劳",
+     "出汗"
+    ]
+   },
+   "spans": [
+    {
+     "end": 15,
+     "identifying": true,
+     "kind": "note_date",
+     "start": 5,
+     "value": "2026年6月15日"
+    },
+    {
+     "end": 31,
+     "identifying": true,
+     "kind": "facility",
+     "start": 21,
+     "value": "檀澜社区卫生服务中心"
+    },
+    {
+     "end": 35,
+     "identifying": true,
+     "kind": "patient_family_name",
+     "start": 32,
+     "value": "Doe"
+    },
+    {
+     "end": 38,
+     "identifying": true,
+     "kind": "patient_given_name",
+     "start": 35,
+     "value": "Bob"
+    },
+    {
+     "end": 54,
+     "identifying": true,
+     "kind": "date_of_birth",
+     "start": 44,
+     "value": "2026/04/26"
+    },
+    {
+     "end": 67,
+     "identifying": true,
+     "kind": "record_number",
+     "start": 59,
+     "value": "60512102"
+    },
+    {
+     "end": 72,
+     "identifying": false,
+     "kind": "kin_relationship",
+     "start": 70,
+     "value": "母亲"
+    },
+    {
+     "end": 75,
+     "identifying": true,
+     "kind": "kin_family_name",
+     "start": 72,
+     "value": "Doe"
+    },
+    {
+     "end": 78,
+     "identifying": true,
+     "kind": "kin_given_name",
+     "start": 75,
+     "value": "Ann"
+    },
+    {
+     "end": 88,
+     "identifying": false,
+     "kind": "age",
+     "start": 87,
+     "value": "0"
+    },
+    {
+     "end": 97,
+     "identifying": false,
+     "kind": "symptom",
+     "start": 93,
+     "value": "呼吸短促"
+    },
+    {
+     "end": 105,
+     "identifying": false,
+     "kind": "diagnosis",
+     "start": 102,
+     "value": "心绞痛"
+    },
+    {
+     "end": 111,
+     "identifying": false,
+     "kind": "icd10",
+     "start": 106,
+     "value": "I20.9"
+    },
+    {
+     "end": 120,
+     "identifying": true,
+     "kind": "clinician_family_name",
+     "start": 117,
+     "value": "Doe"
+    },
+    {
+     "end": 123,
+     "identifying": true,
+     "kind": "clinician_given_name",
+     "start": 120,
+     "value": "Ann"
+    },
+    {
+     "end": 130,
+     "identifying": false,
+     "kind": "job_title",
+     "start": 124,
+     "value": "儿科主任医师"
+    }
+   ],
+   "text": "就诊日期：2026年6月15日，就诊机构：檀澜社区卫生服务中心\nDoeBob（出生日期 2026/04/26；住院号 60512102）\n由母亲DoeAnn陪同就诊。\n年龄：0岁。主诉：呼吸短促。\n印象：心绞痛［I20.9］。\n签名：DoeAnn（儿科主任医师）"
+  },
+  "notes": [
+   {
+    "patient": {
+     "age": 18,
+     "date_of_birth": "2008-04-25",
+     "disease": "心绞痛",
+     "icd10": "I20.9",
+     "lab_panel": [
+      {
+       "analyte": "血钾",
+       "flag": "正常",
+       "reference_high": 5.3,
+       "reference_low": 3.5,
+       "unit": "mmol/L",
+       "value": 4.7
+      },
+      {
+       "analyte": "肌酐",
+       "flag": "正常",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 110
+      },
+      {
+       "analyte": "丙氨酸氨基转移酶 (ALT)",
+       "flag": "正常",
+       "reference_high": 45,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 14
+      },
+      {
+       "analyte": "天门冬氨酸氨基转移酶 (AST)",
+       "flag": "正常",
+       "reference_high": 40,
+       "reference_low": 10,
+       "unit": "U/L",
+       "value": 33
+      },
+      {
+       "analyte": "碱性磷酸酶",
+       "flag": "正常",
+       "reference_high": 130,
+       "reference_low": 30,
+       "unit": "U/L",
+       "value": 73
+      },
+      {
+       "analyte": "游离甲状腺素 (FT4)",
+       "flag": "正常",
+       "reference_high": 22.0,
+       "reference_low": 12.0,
+       "unit": "pmol/L",
+       "value": 13.1
+      },
+      {
+       "analyte": "高密度脂蛋白胆固醇 (HDL-C)",
+       "flag": "正常",
+       "reference_high": 2.2,
+       "reference_low": 1.0,
+       "unit": "mmol/L",
+       "value": 1.8
+      }
+     ],
+     "medical_specialty": "心脏科",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "每日两次",
+       "medication": "美托洛尔",
+       "route": "口服",
+       "status": "既往用药",
+       "unit": "mg"
+      },
+      {
+       "dose": 10,
+       "frequency": "每日一次",
+       "medication": "氨氯地平",
+       "route": "口服",
+       "status": "当前用药",
+       "unit": "mg"
+      },
+      {
+       "dose": 500,
+       "frequency": "必要时",
+       "medication": "硝酸甘油",
+       "route": "舌下含服",
+       "status": "既往用药",
+       "unit": "µg"
+      }
+     ],
+     "medications": [
+      "阿托伐他汀",
+      "氨氯地平"
+     ],
+     "sex": "male",
+     "symptoms": [
+      "呼吸短促",
+      "恶心",
+      "疲劳",
+      "出汗"
+     ],
+     "vital_signs": [
+      {
+       "name": "收缩压",
+       "unit": "mmHg",
+       "value": 95
+      },
+      {
+       "name": "舒张压",
+       "unit": "mmHg",
+       "value": 62
+      },
+      {
+       "name": "心率",
+       "unit": "bpm",
+       "value": 78
+      },
+      {
+       "name": "呼吸频率",
+       "unit": "breaths/min",
+       "value": 13
+      },
+      {
+       "name": "体温",
+       "unit": "°C",
+       "value": 36.8
+      },
+      {
+       "name": "血氧饱和度",
+       "unit": "%",
+       "value": 95
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 7,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "檀澜市人民医院"
+     },
+     {
+      "end": 23,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 13,
+      "value": "2026/06/15"
+     },
+     {
+      "end": 30,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 27,
+      "value": "Doe"
+     },
+     {
+      "end": 33,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 30,
+      "value": "Bob"
+     },
+     {
+      "end": 49,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 39,
+      "value": "2008-04-25"
+     },
+     {
+      "end": 62,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 54,
+      "value": "78846905"
+     },
+     {
+      "end": 68,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 66,
+      "value": "伴侣"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 68,
+      "value": "Doe"
+     },
+     {
+      "end": 74,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 71,
+      "value": "Ann"
+     },
+     {
+      "end": 83,
+      "identifying": false,
+      "kind": "age",
+      "start": 81,
+      "value": "18"
+     },
+     {
+      "end": 92,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 88,
+      "value": "呼吸短促"
+     },
+     {
+      "end": 102,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 99,
+      "value": "176"
+     },
+     {
+      "end": 110,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 106,
+      "value": "风险增加"
+     },
+     {
+      "end": 120,
+      "identifying": false,
+      "kind": "medication",
+      "start": 116,
+      "value": "美托洛尔"
+     },
+     {
+      "end": 159,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 142,
+      "value": "高密度脂蛋白胆固醇 (HDL-C)"
+     },
+     {
+      "end": 163,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 160,
+      "value": "1.8"
+     },
+     {
+      "end": 178,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 175,
+      "value": "心绞痛"
+     },
+     {
+      "end": 191,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 186,
+      "value": "I20.9"
+     },
+     {
+      "end": 199,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 196,
+      "value": "Doe"
+     },
+     {
+      "end": 202,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 199,
+      "value": "Ann"
+     },
+     {
+      "end": 207,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 203,
+      "value": "全科医生"
+     }
+    ],
+    "text": "檀澜市人民医院 门诊病历 2026/06/15\n姓名：DoeBob　出生日期：2008-04-25　门诊号：78846905\n病史由伴侣DoeAnn代述。\n年龄：18岁。主诉：呼吸短促。\n饮酒史：约176克/周（风险增加）。\n曾使用美托洛尔 100 mg po bid。\n实验室检查：高密度脂蛋白胆固醇 (HDL-C) 1.8 mmol/L。\n诊断：心绞痛，ICD-10 I20.9。\n签名：DoeAnn（全科医生）"
+   },
+   {
+    "patient": {
+     "age": 57,
+     "assessment": {
+      "instrument": "CAGE",
+      "max_score": 4,
+      "score": 1,
+      "severity": "筛查阴性"
+     },
+     "date_of_birth": "1969-03-23",
+     "disease": "双相情感障碍",
+     "icd10": "F31.9",
+     "lab_panel": [
+      {
+       "analyte": "血红蛋白",
+       "flag": "正常",
+       "reference_high": 170,
+       "reference_low": 120,
+       "unit": "g/L",
+       "value": 153
+      },
+      {
+       "analyte": "白细胞计数",
+       "flag": "正常",
+       "reference_high": 11.0,
+       "reference_low": 4.0,
+       "unit": "x10^9/L",
+       "value": 10.2
+      },
+      {
+       "analyte": "国际标准化比值 (INR)",
+       "flag": "正常",
+       "reference_high": 1.2,
+       "reference_low": 0.8,
+       "unit": "ratio",
+       "value": 1.0
+      },
+      {
+       "analyte": "肌酐",
+       "flag": "正常",
+       "reference_high": 110,
+       "reference_low": 45,
+       "unit": "µmol/L",
+       "value": 70
+      },
+      {
+       "analyte": "白蛋白",
+       "flag": "正常",
+       "reference_high": 50,
+       "reference_low": 35,
+       "unit": "g/L",
+       "value": 43
+      },
+      {
+       "analyte": "总胆固醇",
+       "flag": "正常",
+       "reference_high": 5.0,
+       "reference_low": 3.0,
+       "unit": "mmol/L",
+       "value": 4.5
+      }
+     ],
+     "medical_specialty": "精神科",
+     "medication_orders": [
+      {
+       "dose": 100,
+       "frequency": "每日两次",
+       "medication": "拉莫三嗪",
+       "route": "口服",
+       "status": "当前用药",
+       "unit": "mg"
+      },
+      {
+       "dose": 300,
+       "frequency": "每日两次",
+       "medication": "喹硫平",
+       "route": "口服",
+       "status": "当前用药",
+       "unit": "mg"
+      },
+      {
+       "dose": 200,
+       "frequency": "每日两次",
+       "medication": "丙戊酸盐",
+       "route": "口服",
+       "status": "既往用药",
+       "unit": "mg"
+      },
+      {
+       "dose": 800,
+       "frequency": "每日一次",
+       "medication": "锂盐",
+       "route": "口服",
+       "status": "计划用药",
+       "unit": "mg"
+      }
+     ],
+     "medications": [
+      "拉莫三嗪",
+      "奥氮平"
+     ],
+     "sex": "female",
+     "symptoms": [
+      "情绪波动",
+      "易怒",
+      "抑郁",
+      "躁狂"
+     ],
+     "vital_signs": [
+      {
+       "name": "收缩压",
+       "unit": "mmHg",
+       "value": 118
+      },
+      {
+       "name": "舒张压",
+       "unit": "mmHg",
+       "value": 80
+      },
+      {
+       "name": "心率",
+       "unit": "bpm",
+       "value": 90
+      },
+      {
+       "name": "呼吸频率",
+       "unit": "breaths/min",
+       "value": 18
+      },
+      {
+       "name": "体温",
+       "unit": "°C",
+       "value": 36.7
+      },
+      {
+       "name": "血氧饱和度",
+       "unit": "%",
+       "value": 96
+      }
+     ]
+    },
+    "spans": [
+     {
+      "end": 7,
+      "identifying": true,
+      "kind": "facility",
+      "start": 0,
+      "value": "檀澜妇幼保健院"
+     },
+     {
+      "end": 22,
+      "identifying": true,
+      "kind": "note_date",
+      "start": 12,
+      "value": "2026年6月15日"
+     },
+     {
+      "end": 30,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 27,
+      "value": "Doe"
+     },
+     {
+      "end": 33,
+      "identifying": true,
+      "kind": "patient_given_name",
+      "start": 30,
+      "value": "Ann"
+     },
+     {
+      "end": 49,
+      "identifying": true,
+      "kind": "date_of_birth",
+      "start": 39,
+      "value": "1969年3月23日"
+     },
+     {
+      "end": 62,
+      "identifying": true,
+      "kind": "record_number",
+      "start": 54,
+      "value": "91890761"
+     },
+     {
+      "end": 68,
+      "identifying": false,
+      "kind": "kin_relationship",
+      "start": 66,
+      "value": "伴侣"
+     },
+     {
+      "end": 71,
+      "identifying": true,
+      "kind": "kin_family_name",
+      "start": 68,
+      "value": "Doe"
+     },
+     {
+      "end": 74,
+      "identifying": true,
+      "kind": "kin_given_name",
+      "start": 71,
+      "value": "Bob"
+     },
+     {
+      "end": 81,
+      "identifying": true,
+      "kind": "patient_family_name",
+      "start": 78,
+      "value": "Doe"
+     },
+     {
+      "end": 86,
+      "identifying": false,
+      "kind": "age",
+      "start": 84,
+      "value": "57"
+     },
+     {
+      "end": 92,
+      "identifying": false,
+      "kind": "symptom",
+      "start": 90,
+      "value": "易怒"
+     },
+     {
+      "end": 103,
+      "identifying": false,
+      "kind": "alcohol_grams",
+      "start": 101,
+      "value": "16"
+     },
+     {
+      "end": 110,
+      "identifying": false,
+      "kind": "alcohol_category",
+      "start": 107,
+      "value": "低风险"
+     },
+     {
+      "end": 122,
+      "identifying": false,
+      "kind": "medication",
+      "start": 118,
+      "value": "拉莫三嗪"
+     },
+     {
+      "end": 148,
+      "identifying": false,
+      "kind": "lab_analyte",
+      "start": 145,
+      "value": "白蛋白"
+     },
+     {
+      "end": 151,
+      "identifying": false,
+      "kind": "lab_value",
+      "start": 149,
+      "value": "43"
+     },
+     {
+      "end": 166,
+      "identifying": false,
+      "kind": "assessment_score",
+      "start": 165,
+      "value": "1"
+     },
+     {
+      "end": 185,
+      "identifying": false,
+      "kind": "diagnosis",
+      "start": 179,
+      "value": "双相情感障碍"
+     },
+     {
+      "end": 191,
+      "identifying": false,
+      "kind": "icd10",
+      "start": 186,
+      "value": "F31.9"
+     },
+     {
+      "end": 202,
+      "identifying": false,
+      "kind": "job_title",
+      "start": 198,
+      "value": "全科医生"
+     },
+     {
+      "end": 205,
+      "identifying": true,
+      "kind": "clinician_family_name",
+      "start": 202,
+      "value": "Doe"
+     },
+     {
+      "end": 208,
+      "identifying": true,
+      "kind": "clinician_given_name",
+      "start": 205,
+      "value": "Bob"
+     }
+    ],
+    "text": "檀澜妇幼保健院病程记录（2026年6月15日）\n姓名：DoeAnn　出生日期：1969年3月23日　门诊号：91890761\n病史由伴侣DoeBob代述。\nDoe女士（57岁），因易怒就诊。\n饮酒史：约16克/周（低风险）。\n目前用药：拉莫三嗪 100 mg po bid。\n近期检查结果：白蛋白 43 g/L。\n量表：CAGE 1/4（筛查阴性）。\n印象：双相情感障碍［F31.9］。\n记录者：全科医生DoeBob"
+   }
+  ],
+  "patients": [
+   {
+    "age": 0,
+    "date_of_birth": "2026-04-26",
+    "disease": "心绞痛",
+    "icd10": "I20.9",
+    "medical_specialty": "心脏科",
+    "medications": [
+     "阿托伐他汀",
+     "氨氯地平"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "呼吸短促",
+     "恶心",
+     "疲劳",
+     "出汗"
+    ]
+   },
+   {
+    "age": 32,
+    "date_of_birth": "1993-12-11",
+    "disease": "偏头痛",
+    "icd10": "G43.909",
+    "medical_specialty": "神经内科",
+    "medications": [
+     "普萘洛尔",
+     "托吡酯",
+     "舒马普坦"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "头痛",
+     "视力模糊",
+     "头晕"
+    ]
+   },
+   {
+    "age": 36,
+    "date_of_birth": "1990-05-12",
+    "disease": "性功能障碍",
+    "icd10": "N52.9",
+    "medical_specialty": "泌尿科",
+    "medications": [
+     "伐地那非",
+     "前列地尔"
+    ],
+    "sex": "male",
+    "symptoms": [
+     "早泄",
+     "无法维持勃起",
+     "疲劳",
+     "性欲降低"
+    ]
+   },
+   {
+    "age": 14,
+    "date_of_birth": "2012-01-19",
+    "disease": "使用多种药物和其他精神活性物质引起的精神和行为障碍",
+    "icd10": "F19.9",
+    "medical_specialty": "精神科",
+    "medications": [
+     "纳曲酮",
+     "美沙酮"
+    ],
+    "sex": "female",
+    "symptoms": [
+     "耐受",
+     "忽视责任",
+     "失控",
+     "戒断症状"
+    ]
+   }
+  ],
+  "record": {
+   "age": 18,
+   "date_of_birth": "2008-04-25",
+   "disease": "心绞痛",
+   "icd10": "I20.9",
+   "lab_panel": [
+    {
+     "analyte": "血钾",
+     "flag": "正常",
+     "reference_high": 5.3,
+     "reference_low": 3.5,
+     "unit": "mmol/L",
+     "value": 4.7
+    },
+    {
+     "analyte": "肌酐",
+     "flag": "正常",
+     "reference_high": 110,
+     "reference_low": 45,
+     "unit": "µmol/L",
+     "value": 110
+    },
+    {
+     "analyte": "丙氨酸氨基转移酶 (ALT)",
+     "flag": "正常",
+     "reference_high": 45,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 14
+    },
+    {
+     "analyte": "天门冬氨酸氨基转移酶 (AST)",
+     "flag": "正常",
+     "reference_high": 40,
+     "reference_low": 10,
+     "unit": "U/L",
+     "value": 33
+    },
+    {
+     "analyte": "碱性磷酸酶",
+     "flag": "正常",
+     "reference_high": 130,
+     "reference_low": 30,
+     "unit": "U/L",
+     "value": 73
+    },
+    {
+     "analyte": "游离甲状腺素 (FT4)",
+     "flag": "正常",
+     "reference_high": 22.0,
+     "reference_low": 12.0,
+     "unit": "pmol/L",
+     "value": 13.1
+    },
+    {
+     "analyte": "高密度脂蛋白胆固醇 (HDL-C)",
+     "flag": "正常",
+     "reference_high": 2.2,
+     "reference_low": 1.0,
+     "unit": "mmol/L",
+     "value": 1.8
+    }
+   ],
+   "medical_specialty": "心脏科",
+   "medication_orders": [
+    {
+     "dose": 100,
+     "frequency": "每日两次",
+     "medication": "美托洛尔",
+     "route": "口服",
+     "status": "既往用药",
+     "unit": "mg"
+    },
+    {
+     "dose": 10,
+     "frequency": "每日一次",
+     "medication": "氨氯地平",
+     "route": "口服",
+     "status": "当前用药",
+     "unit": "mg"
+    },
+    {
+     "dose": 500,
+     "frequency": "必要时",
+     "medication": "硝酸甘油",
+     "route": "舌下含服",
+     "status": "既往用药",
+     "unit": "µg"
+    }
+   ],
+   "medications": [
+    "阿托伐他汀",
+    "氨氯地平"
+   ],
+   "sex": "male",
+   "symptoms": [
+    "呼吸短促",
+    "恶心",
+    "疲劳",
+    "出汗"
+   ],
+   "vital_signs": [
+    {
+     "name": "收缩压",
+     "unit": "mmHg",
+     "value": 95
+    },
+    {
+     "name": "舒张压",
+     "unit": "mmHg",
+     "value": 62
+    },
+    {
+     "name": "心率",
+     "unit": "bpm",
+     "value": 78
+    },
+    {
+     "name": "呼吸频率",
+     "unit": "breaths/min",
+     "value": 13
+    },
+    {
+     "name": "体温",
+     "unit": "°C",
+     "value": 36.8
+    },
+    {
+     "name": "血氧饱和度",
+     "unit": "%",
+     "value": 95
+    }
+   ]
+  },
+  "tail": [
+   "心绞痛",
+   9,
+   "999 813 9988"
+  ]
+ }
+}

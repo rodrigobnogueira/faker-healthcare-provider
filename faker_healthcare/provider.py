@@ -1,7 +1,8 @@
 from calendar import monthrange
+from collections import Counter
 from collections.abc import Mapping
 from datetime import date, timedelta
-from typing import cast
+from typing import Any, cast
 
 from faker.providers import BaseProvider, ElementsType
 
@@ -16,6 +17,7 @@ from .clinical_labels import CLINICAL_LABELS, MEDICATION_NAMES
 from .clinical_notes import (
     JOB_ROLE_IDS,
     KIN_RELATIONSHIPS,
+    MAX_NOTE_WORDS,
     NOTE_SLOTS,
     RECORD_NUMBER_RANGE,
     SPAN_KINDS,
@@ -26,6 +28,7 @@ from .clinical_notes import (
     plain,
     render,
     template_fields,
+    word_count,
 )
 from .clinical_values import (
     ADULT_AGE_RANGE,
@@ -47,6 +50,7 @@ from .clinical_values import (
     PULSE_PRESSURE_RANGE_MMHG,
     SEVERITY_RESOLUTION,
     SEVERITY_TIERS,
+    SEX_IDS,
     SEX_PROBABILITY_RESOLUTION,
     SEXES,
     VITAL_DEFINITIONS,
@@ -84,6 +88,7 @@ from .prescribing import (
 from .types import (
     AssessmentInstrument,
     AssessmentScore,
+    BinarySex,
     BloodPressure,
     BodyMeasurements,
     ClinicalNote,
@@ -216,7 +221,7 @@ class HealthcareProvider(BaseProvider):
     # relationship IDs, the note skeleton and the span kinds are locale-neutral, in
     # `clinical_notes.py`; each locale provider overrides these four with its own words
     # and its own screened facility list.
-    medical_job_titles: Mapping[str, tuple[str, str]] = MEDICAL_JOB_TITLES
+    medical_job_titles: Mapping[str, tuple[str, str, str]] = MEDICAL_JOB_TITLES
     next_of_kin_relationships: Mapping[str, str] = NEXT_OF_KIN_RELATIONSHIPS
     healthcare_facilities: tuple[tuple[str, str], ...] = FACILITIES
     note_language: NoteLanguage = NOTE_LANGUAGE
@@ -588,7 +593,9 @@ class HealthcareProvider(BaseProvider):
 
         Args:
             sex: `'male'` or `'female'` (case-insensitive), selecting which
-                anthropometric profile to draw from; random if None.
+                anthropometric profile to draw from; random if None. `'x'` (a patient
+                recorded as neither) draws from one of those two profiles, chosen at
+                random, because there is no third anthropometric reference to draw from.
             age: Adult age in years, used to shift the height and BMI means slightly;
                 random if None.
 
@@ -599,18 +606,17 @@ class HealthcareProvider(BaseProvider):
                 method refuses the age rather than inventing a child.
         """
         if sex is None:
-            sex = self.random_element(tuple(BODY_PROFILES))
+            profile_sex: str = self.random_element(tuple(BODY_PROFILES))
         else:
-            sex = sex.lower()
-            if sex not in BODY_PROFILES:
-                raise ValueError(f"Unknown sex '{sex}'; expected one of: {', '.join(BODY_PROFILES)}")
+            requested = self._sex_id(sex)
+            profile_sex = self.random_element(SEXES) if requested == "x" else requested
         minimum_age, maximum_age = ADULT_AGE_RANGE
         if age is None:
             age = self.random_int(minimum_age, maximum_age)
         elif not minimum_age <= age <= maximum_age:
             raise ValueError(f"Age {age} is outside the adult range {minimum_age}-{maximum_age} this method models")
 
-        profile = BODY_PROFILES[sex]
+        profile = BODY_PROFILES[cast(BinarySex, profile_sex)]
         from_age, cm_per_year = HEIGHT_LOSS_CM_PER_YEAR_AFTER
         height = self.generator.random.gauss(profile["height_mean_cm"], profile["height_sd_cm"]) - max(0, age - from_age) * cm_per_year
         height_cm = round(min(max(height, profile["height_min_cm"]), profile["height_max_cm"]), 1)
@@ -1016,14 +1022,40 @@ class HealthcareProvider(BaseProvider):
                     break
         return self.random_int(lowest, highest)
 
-    def _demographics(self, code: str, age_range: tuple[int, int], reference_date: date | None) -> tuple[Sex, int, date]:
-        """Draw a sex, an age and a date of birth that satisfy a condition's constraint."""
+    def _demographics(self, code: str, age_range: tuple[int, int], reference_date: date | None, sex: Sex | None = None) -> tuple[Sex, int, date]:
+        """Draw a sex, an age and a date of birth that satisfy a condition's constraint.
+
+        A `sex` the caller asked for is used as given (it has been checked against the
+        condition's lock already) and nothing is drawn for it.
+        """
         constraint = self._constraint(code)
-        sex = self._sex(constraint)
+        if sex is None:
+            sex = self._sex(constraint)
         age = self._age(constraint, age_range)
         return sex, age, self._birth_date(age, reference_date or date.today())
 
-    def patient(self, disease: str | None = None, reference_date: date | None = None) -> Patient:
+    def _sex_id(self, sex: object) -> Sex:
+        """Validate a sex ID case-insensitively, drawing nothing: `'male'`, `'female'` or `'x'`."""
+        lowered = sex.lower() if isinstance(sex, str) else sex
+        if lowered not in SEX_IDS:
+            raise ValueError(f"Unknown sex '{sex}'; expected one of: {', '.join(SEX_IDS)}")
+        return cast(Sex, lowered)
+
+    def _allows_sex(self, code: str, sex: Sex) -> bool:
+        """Whether a condition can occur in a patient of this sex: only a lock excludes one."""
+        locked = self._constraint(code).get("sex")
+        return locked is None or locked == sex
+
+    def _check_sex_allowed(self, disease: str, code: str, sex: Sex) -> None:
+        """Refuse a sex the condition is locked against, rather than returning a contradiction."""
+        if not self._allows_sex(code, sex):
+            raise ValueError(f"Disease '{disease}' ({code}) occurs only in {self._constraint(code)['sex']} patients; it cannot be given to a patient of sex '{sex}'")
+
+    def _diseases_allowing(self, sex: Sex | None, adult: bool) -> list[str]:
+        """The conditions a draw may pick: every one (or every adult one) that allows the sex."""
+        return [name for name, data in self.disease_correlations.items() if (not adult or not is_paediatric_only(data["icd10"])) and (sex is None or self._allows_sex(data["icd10"], sex))]
+
+    def patient(self, disease: str | None = None, reference_date: date | None = None, sex: str | None = None) -> Patient:
         """Return a patient scenario with demographics the condition actually allows.
 
         The catalogue has female-only conditions (preeclampsia, endometriosis, PCOS),
@@ -1040,7 +1072,9 @@ class HealthcareProvider(BaseProvider):
         Every weight in that table cites the published figure it came from.
 
         `sex` is a locale-neutral ID (`'male'` / `'female'`) rather than a display word,
-        because it is also the argument `body_measurements(sex=...)` takes.
+        because it is also the argument `body_measurements(sex=...)` takes. A default draw
+        only ever returns those two; `'x'`, a patient recorded as neither, is returned only
+        when the caller asks for it with `sex='x'`.
 
         Args:
             disease: Optional disease name; random if None.
@@ -1048,15 +1082,30 @@ class HealthcareProvider(BaseProvider):
                 `date_of_birth` is computed against. Defaults to today — the one clock
                 read in this package, deliberately isolated here and overridable, so a
                 fixture that must be byte-identical next year can pin it.
+            sex: Optional `'male'`, `'female'` or `'x'` (case-insensitive). The patient
+                gets that sex instead of a drawn one, and a random disease is drawn only
+                from the conditions that sex can have: a condition locked to one sex
+                (preeclampsia, prostate cancer) is never given to the other or to `'x'`,
+                while a weighted one (breast cancer) is open to all three. Drawn from the
+                condition's own weighting if None.
 
         Raises:
-            ValueError: If disease is given but not found in correlations.
+            ValueError: If disease is given but not found in correlations, sex is not one
+                of the IDs above, or the condition is locked to a different sex.
         """
+        requested = None if sex is None else self._sex_id(sex)
+        if requested is not None:
+            if disease is None:
+                disease = self.random_element(self._diseases_allowing(requested, adult=False))
+            elif disease not in self.disease_correlations:
+                raise ValueError(f"Disease '{disease}' not found in disease correlations")
+            else:
+                self._check_sex_allowed(disease, self.disease_correlations[disease]["icd10"], requested)
         scenario = self.patient_scenario(disease=disease)
-        sex, age, date_of_birth = self._demographics(scenario["icd10"], PATIENT_AGE_RANGE, reference_date)
-        return {**scenario, "sex": sex, "age": age, "date_of_birth": date_of_birth}
+        drawn_sex, age, date_of_birth = self._demographics(scenario["icd10"], PATIENT_AGE_RANGE, reference_date, requested)
+        return {**scenario, "sex": drawn_sex, "age": age, "date_of_birth": date_of_birth}
 
-    def patient_record(self, disease: str | None = None, reference_date: date | None = None) -> PatientRecord:
+    def patient_record(self, disease: str | None = None, reference_date: date | None = None, sex: str | None = None) -> PatientRecord:
         """Return a complete correlated record: the whole package in one call.
 
         Demographics that satisfy the condition's constraints, the scenario (symptoms,
@@ -1075,24 +1124,30 @@ class HealthcareProvider(BaseProvider):
         Args:
             disease: Optional disease name; a random adult condition if None.
             reference_date: As for `patient()`.
+            sex: As for `patient()`: `'male'`, `'female'` or `'x'`, which restricts a
+                random disease to the conditions that sex can have.
 
         Raises:
-            ValueError: If disease is not in correlations, or is paediatric-only.
+            ValueError: If disease is not in correlations, or is paediatric-only, sex is
+                not a sex ID, or the condition is locked to a different sex.
         """
+        requested = None if sex is None else self._sex_id(sex)
         if disease is None:
-            disease = self.random_element([name for name, data in self.disease_correlations.items() if not is_paediatric_only(data["icd10"])])
+            disease = self.random_element(self._diseases_allowing(requested, adult=True))
         elif disease not in self.disease_correlations:
             raise ValueError(f"Disease '{disease}' not found in disease correlations")
 
         code = self.disease_correlations[disease]["icd10"]
         if is_paediatric_only(code):
             raise ValueError(f"Disease '{disease}' occurs only in children, and this package's reference data is adult; use patient() for its demographics")
+        if requested is not None:
+            self._check_sex_allowed(disease, code, requested)
 
         scenario = self.patient_scenario(disease=disease)
-        sex, age, date_of_birth = self._demographics(code, (ADULT_AGE_RANGE[0], PATIENT_AGE_RANGE[1]), reference_date)
+        drawn_sex, age, date_of_birth = self._demographics(code, (ADULT_AGE_RANGE[0], PATIENT_AGE_RANGE[1]), reference_date, requested)
         record: PatientRecord = {
             **scenario,
-            "sex": sex,
+            "sex": drawn_sex,
             "age": age,
             "date_of_birth": date_of_birth,
             "vital_signs": self.vital_sign_measurements(disease=disease),
@@ -1113,14 +1168,14 @@ class HealthcareProvider(BaseProvider):
     # ----------------------------------------------------------------------------------
 
     def _sex_argument(self, sex: str | None) -> Sex:
-        """Validate a `sex=` argument, or draw one; the same IDs `patient()` returns."""
+        """Validate a `sex=` argument, or draw one; the same IDs `patient()` returns.
+
+        A draw is between `'male'` and `'female'` only, exactly as before `'x'` existed.
+        """
         if sex is None:
             drawn: Sex = self.random_element(SEXES)
             return drawn
-        lowered = sex.lower()
-        if lowered not in SEXES:
-            raise ValueError(f"Unknown sex '{sex}'; expected one of: {', '.join(SEXES)}")
-        return cast(Sex, lowered)
+        return self._sex_id(sex)
 
     def medical_job_title(self, role: str | None = None, sex: str | None = None) -> str:
         """Return a clinical staff job title as this locale's health system writes it.
@@ -1134,7 +1189,10 @@ class HealthcareProvider(BaseProvider):
                 `'consultant_psychiatrist'` or `'staff_nurse'`; random if None.
             sex: `'female'` or `'male'` (case-insensitive), the holder's sex, which picks
                 the inflected form in the languages that have one (Oberärztin/Oberarzt);
-                random if None. English titles do not inflect.
+                random between those two if None. English titles do not inflect. `'x'`
+                picks the neutral form: the language's established gender-neutral title
+                where there is one (Pflegefachperson, Psiquiatra), otherwise the form that
+                country's health services use generically (Oberarzt, Enfermero).
 
         Raises:
             ValueError: If the role or the sex is unknown.
@@ -1143,8 +1201,9 @@ class HealthcareProvider(BaseProvider):
             role = self.random_element(JOB_ROLE_IDS)
         elif role not in JOB_ROLE_IDS:
             raise ValueError(f"Unknown job role '{role}'; expected one of: {', '.join(JOB_ROLE_IDS)}")
-        female, male = self.medical_job_titles[role]
-        return female if self._sex_argument(sex) == "female" else male
+        female, male, neutral = self.medical_job_titles[role]
+        holder = self._sex_argument(sex)
+        return female if holder == "female" else male if holder == "male" else neutral
 
     def _kin_relationship_id(self, patient_age: int | None) -> str:
         if patient_age is None:
@@ -1245,6 +1304,9 @@ class HealthcareProvider(BaseProvider):
         )
 
     def _given_name(self, sex: Sex) -> str:
+        """A given name for that sex; for `'x'`, from either of Faker's two lists at random."""
+        if sex == "x":
+            sex = self.random_element(SEXES)
         given: str = self.generator.first_name_female() if sex == "female" else self.generator.first_name_male()
         return given
 
@@ -1305,6 +1367,7 @@ class HealthcareProvider(BaseProvider):
             raise ValueError(f"Disease '{disease}' not found in disease correlations")
         if patient["icd10"] != self.disease_correlations[disease]["icd10"]:
             raise ValueError(f"Patient carries ICD-10 '{patient['icd10']}', but '{disease}' is {self.disease_correlations[disease]['icd10']}")
+        self._check_sex_allowed(disease, patient["icd10"], self._sex_id(patient["sex"]))
         if patient["age"] < 0:
             raise ValueError(f"The patient's age must not be negative, got {patient['age']}")
         if _age_on(patient["date_of_birth"], note_date) != patient["age"]:
@@ -1350,6 +1413,8 @@ class HealthcareProvider(BaseProvider):
         family_name: str | None = None,
         nhs_number: str | None = None,
         record_number: str | int | None = None,
+        sex: str | None = None,
+        min_words: int | None = None,
     ) -> ClinicalNote:
         """Return a short free-text clinical note and the exact position of everything in it.
 
@@ -1380,6 +1445,22 @@ class HealthcareProvider(BaseProvider):
         notes about the same person, pass their identifiers; each is written exactly as
         given and marked like a generated one.
 
+        **A patient recorded as neither male nor female.** Pass a patient generated with
+        `sex='x'`, or `sex='x'` here when the note generates its own record. The note
+        refers to them by name in the locale's neutral forms ("Mx Smith" in English,
+        "患者张三" in Chinese, never "Mrs" or "Herr"), and the given name is drawn from
+        either of Faker's two name lists.
+
+        **A note of a given length.** `min_words` keeps adding lines until the note has at
+        least that many words (`clinical_notes.word_count()`; in Chinese each Han character
+        is a word): more history from the patient's own symptoms, observations from the
+        record's vital signs, the record's other results and medication orders, and plan
+        and follow-up lines, each where a reader expects it, repeating phrasings once the
+        patient's facts run out. Nothing is lorem ipsum, nothing contradicts the record,
+        every added value is marked like the rest, and the lines the note would have had
+        without padding come first and unchanged, so a target the note already meets
+        returns exactly the note `min_words=None` would.
+
         Args:
             patient: Optional `patient()` or `patient_record()` from this provider.
                 Generated with `patient_record()` if None.
@@ -1392,17 +1473,36 @@ class HealthcareProvider(BaseProvider):
                 (English); a test-range number if None.
             record_number: The patient's hospital record number; eight random digits
                 if None.
+            sex: `'male'`, `'female'` or `'x'` (case-insensitive), for the record the
+                note generates when `patient` is None; drawn as `patient_record()` draws it
+                if None. A patient passed in carries its own sex, so the two together
+                raise.
+            min_words: Pad the note to at least this many words; None (the default)
+                writes the note at its natural length. At most
+                `clinical_notes.MAX_NOTE_WORDS`.
 
         Raises:
             ValueError: If the patient's disease is not in this locale's catalogue, its
                 code is not that disease's code, the patient is not their stated age on
                 the reference date, a record's labels are not this locale's (a record from
-                another locale's provider), an identifier passed in is blank, or
-                `nhs_number` is passed to a locale whose note has no NHS Number.
+                another locale's provider), an identifier passed in is blank,
+                `nhs_number` is passed to a locale whose note has no NHS Number, the
+                patient's sex is not a sex ID or contradicts its condition's lock, `sex` is
+                passed with a `patient`, or `min_words` is negative or above the cap.
+            TypeError: If `min_words` is not an int.
         """
+        if min_words is not None:
+            if isinstance(min_words, bool) or not isinstance(min_words, int):
+                raise TypeError(f"min_words must be an int, got {type(min_words).__name__}")
+            if min_words < 0:
+                raise ValueError(f"min_words must not be negative, got {min_words}")
+            if min_words > MAX_NOTE_WORDS:
+                raise ValueError(f"min_words must be at most {MAX_NOTE_WORDS}, got {min_words}")
         note_date = reference_date or date.today()
         if patient is None:
-            patient = self.patient_record(reference_date=note_date)
+            patient = self.patient_record(reference_date=note_date, sex=sex)
+        elif sex is not None:
+            raise ValueError("sex= applies only when the note generates its own patient; the patient passed in carries its sex, so generate it with patient(sex=...) or patient_record(sex=...)")
         else:
             self._check_note_patient(patient, note_date)
         identifiers = {"given_name": given_name, "family_name": family_name, "nhs_number": nhs_number, "record_number": record_number}
@@ -1413,9 +1513,9 @@ class HealthcareProvider(BaseProvider):
         if nhs_number is not None and not any("nhs_number" in template_fields(template) for template in language["templates"]["identity"]):
             raise ValueError("This locale's note carries no NHS Number; the NHS Number is the English note's identifier")
 
-        sex = patient["sex"]
+        patient_sex = self._sex_id(patient["sex"])
         adult = patient["age"] >= ADULT_AGE_RANGE[0]
-        given = self._given_name(sex) if given_name is None else given_name
+        given = self._given_name(patient_sex) if given_name is None else given_name
         family = self.generator.last_name() if family_name is None else family_name
         kin_id = self._kin_relationship_id(patient["age"])
         kin = KIN_RELATIONSHIPS[kin_id]
@@ -1424,7 +1524,7 @@ class HealthcareProvider(BaseProvider):
         clinician_sex = self._sex_argument(None)
         clinician_given, clinician_family = self._given_name(clinician_sex), self.generator.last_name()
         author_role = self.random_element(note_author_roles(patient["icd10"], patient["age"], ADULT_AGE_RANGE[0]))
-        references = language["patient_references"][sex]
+        references = language["patient_references"][patient_sex]
         if not adult:
             # A child is not "Mr Smith": keep the references that carry the given name.
             references = tuple(reference for reference in references if "given" in template_fields(reference))
@@ -1447,12 +1547,15 @@ class HealthcareProvider(BaseProvider):
             "job_title": leaf("job_title", self.medical_job_title(role=author_role, sex=clinician_sex)),
         }
         chosen = {"header", "identity", "kin", "presentation", "impression", "signature"}
+        order: MedicationOrder | None = None
+        lab: LabResult | None = None
         if adult:
             units = self.alcohol_units_per_week()
             order = self._note_medication_order(patient)
             assessment = self._note_assessment(patient)
             fragments.update(self._alcohol_fragments(units))
-            fragments["lab_line"] = self._lab_fragment(self._note_lab_result(patient))
+            lab = self._note_lab_result(patient)
+            fragments["lab_line"] = self._lab_fragment(lab)
             chosen |= {"alcohol" if units else "alcohol_none", "lab"}
             if order is not None:
                 fragments["medication_line"] = self._medication_fragment(order)
@@ -1462,9 +1565,236 @@ class HealthcareProvider(BaseProvider):
                 chosen.add("assessment")
 
         templates = language["templates"]
-        note = join([render(self.random_element(templates[slot]), fragments) for slot in NOTE_SLOTS if slot in chosen], "\n")
+        lines = [(slot, render(self.random_element(templates[slot]), fragments)) for slot in NOTE_SLOTS if slot in chosen]
+        if min_words is not None:
+            padding = _NotePadding(self, patient, references, given, family, fragments["symptom"].text, order, lab)
+            lines = padding.pad(lines, min_words)
+        note = join([line for _, line in lines], "\n")
         spans: list[NoteSpan] = [{"kind": cast(NoteSpanKind, kind), "start": start, "end": end, "value": value, "identifying": SPAN_KINDS[kind]} for kind, start, end, value in note.spans]
         return {"text": note.text, "spans": spans, "patient": patient}
+
+
+class _NotePadding:
+    """The extra lines `clinical_note(min_words=...)` adds, drawn from one patient.
+
+    The note is padded section by section, round robin: one line from the history, one
+    medication order, one observation or lab result (taking turns), one plan or follow-up
+    line (taking turns), then the history again, until the note is long enough. Every
+    section first writes what the note has not said yet: the symptoms it has not named,
+    the record's other medication orders, its vital signs, the lab results other than the
+    one quoted, and each plan and follow-up phrasing once. No line is repeated while any
+    section still has a new one. Only then do the sections go round again: symptoms, vital
+    signs, the other lab results and the phrasings repeat in turn; an order is written
+    once, and the result the note quoted is never quoted again. The phrasings need no
+    facts and never run out, which is what makes the loop finite together with the rule
+    that every line adds at least one word. Everything is rendered by `render()`, so the
+    spans of a padded note are as exact as any other's.
+    """
+
+    def __init__(
+        self,
+        provider: "HealthcareProvider",
+        patient: Patient,
+        references: tuple[str, ...],
+        given: str,
+        family: str,
+        presented_symptom: str,
+        order: MedicationOrder | None,
+        lab: LabResult | None,
+    ) -> None:
+        self.provider = provider
+        self.patient = patient
+        self.language = provider.note_language
+        self.references = references
+        self.given = given
+        self.family = family
+        self.adult = patient["age"] >= ADULT_AGE_RANGE[0]
+        symptoms = patient["symptoms"]
+        start = symptoms.index(presented_symptom) + 1 if presented_symptom in symptoms else 0
+        # The presenting complaint last: it is the one symptom the note has already named.
+        self.symptoms = symptoms[start:] + symptoms[:start]
+        self.new_symptoms = [symptom for symptom in self.symptoms if symptom != presented_symptom]
+        self.order = order
+        self.lab = lab
+        self.extra_orders: list[MedicationOrder] | None = None
+        self.vitals: list[VitalMeasurement] | None = None
+        self.results: list[LabResult] | None = None
+        self.turns: dict[str, int] = {}
+        self.decks: dict[str, list[str]] = {}
+        self.rounds: Counter[str] = Counter()
+
+    def pad(self, lines: list[tuple[str, Fragment]], min_words: int) -> list[tuple[str, Fragment]]:
+        """Return the note's lines with padding inserted until it has `min_words` words.
+
+        Lines are joined by a newline, which no word crosses, so the count is a sum.
+
+        Raises:
+            RuntimeError: If a padding line adds no words, which would otherwise pad forever.
+        """
+        words = sum(word_count(line.text) for _, line in lines)
+        if words >= min_words:
+            return lines
+        sections = [self._history, self._medication, self._observation_or_result] if self.adult else [self._history]
+        sections.append(self._plan_or_follow_up)
+        added: dict[str, list[Fragment]] = {"history": [], "medication": [], "observations": [], "results": [], "plan": []}
+        new = True
+        while words < min_words:
+            produced_any = False
+            for section in sections:
+                produced = section(new)
+                if produced is None:
+                    continue
+                produced_any = True
+                place, line = produced
+                count = word_count(line.text)
+                if count == 0:
+                    raise RuntimeError(f"A padding line adds no words, so the note could never reach {min_words}: {line.text!r}")
+                added[place].append(line)
+                words += count
+                if words >= min_words:
+                    break
+            # A round that found nothing new: every section has used up its new lines.
+            new = new and produced_any
+        padded: list[tuple[str, Fragment]] = []
+        for slot, line in lines:
+            if slot == "lab":
+                padded.extend(("medication", extra) for extra in added["medication"])
+            elif slot == "impression":
+                padded.extend(("observations", extra) for extra in added["observations"])
+                padded.extend(("results", extra) for extra in added["results"])
+            elif slot == "signature":
+                padded.extend(("plan", extra) for extra in added["plan"])
+            padded.append((slot, line))
+            if slot == "presentation":
+                padded.extend(("history", extra) for extra in added["history"])
+        return padded
+
+    def _take(self, key: str, new: bool, unused: list[Any], again: list[Any]) -> Any | None:
+        """The next of `unused`; once they are spent, `again` in turn, unless only new will do."""
+        turn = self.turns.get(key, 0)
+        self.turns[key] = turn + 1
+        if turn < len(unused):
+            return unused[turn]
+        if new or not again:
+            self.turns[key] = turn
+            return None
+        return again[(turn - len(unused)) % len(again)]
+
+    def _taking_turns(self, key: str, new: bool, sections: list[Any]) -> tuple[str, Fragment] | None:
+        """One line from whichever of `sections` has its turn; the next one if it has none."""
+        turn = self.turns.get(key, 0)
+        for offset in range(len(sections)):
+            produced: tuple[str, Fragment] | None = sections[(turn + offset) % len(sections)](new)
+            if produced is not None:
+                self.turns[key] = turn + offset + 1
+                return produced
+        return None
+
+    def _template(self, slot: str, new: bool = False) -> str | None:
+        """Each of the slot's phrasings once, in a random order, then another round of them."""
+        deck = self.decks.setdefault(slot, [])
+        if not deck:
+            if new and self.rounds[slot]:
+                return None
+            self.rounds[slot] += 1
+            templates = self.language["padding_templates"][slot]
+            deck.extend(self.provider.random_sample(templates, length=len(templates)))
+        return deck.pop(0)
+
+    def _render(self, template: str, fragments: dict[str, Fragment]) -> Fragment:
+        fields = template_fields(template)
+        if "patient_ref" in fields:
+            fragments["patient_ref"] = self.provider._name_fragment(self.provider.random_element(self.references), "patient", self.given, self.family)
+        if "symptom" in fields and "symptom" not in fragments:
+            fragments["symptom"] = leaf("symptom", self._next(self.symptoms, "plan_symptom"))
+        if "diagnosis" in fields:
+            fragments["diagnosis"] = leaf("diagnosis", self.patient["disease"])
+        return render(template, fragments)
+
+    def _next(self, pool: list[Any], key: str) -> Any:
+        """The pool's elements in order, then again from the start."""
+        turn = self.turns.get(key, 0)
+        self.turns[key] = turn + 1
+        return pool[turn % len(pool)]
+
+    def _history(self, new: bool) -> tuple[str, Fragment] | None:
+        """The symptoms the note has not named, then every symptom in turn."""
+        symptom = self._take("history", new, self.new_symptoms, self.symptoms)
+        if symptom is None:
+            return None
+        return "history", self._render(cast(str, self._template("history")), {"symptom": leaf("symptom", symptom)})
+
+    def _medication(self, new: bool) -> tuple[str, Fragment] | None:
+        """The patient's other medication orders, once each, in their own status's phrasing."""
+        provider = self.provider
+        if self.extra_orders is None:
+            if "medication_orders" in self.patient:
+                self.extra_orders = [order for order in cast(PatientRecord, self.patient)["medication_orders"] if order is not self.order]
+            else:
+                interventions = set(provider.non_drug_interventions)
+                written = self.order["medication"] if self.order is not None else None
+                drugs = [medication for medication in self.patient["medications"] if medication not in interventions and medication != written]
+                self.extra_orders = [provider._medication_order(medication, provider.substance_ids.get(medication)) for medication in drugs]
+        order: MedicationOrder | None = self._take("medication", new, self.extra_orders, [])
+        if order is None:
+            return None
+        slot = f"medication_{provider._label_id(order['status'], 'medication_status_')}"
+        template: str = provider.random_element(self.language["templates"][slot])
+        return "medication", render(template, {"medication_line": provider._medication_fragment(order)})
+
+    def _observation_or_result(self, new: bool) -> tuple[str, Fragment] | None:
+        return self._taking_turns("observation_or_result", new, [self._observation, self._result])
+
+    def _observation(self, new: bool) -> tuple[str, Fragment] | None:
+        """The record's vital signs; for a bare patient, one correlated set drawn once."""
+        provider = self.provider
+        if self.vitals is None:
+            if "vital_signs" in self.patient:
+                self.vitals = list(cast(PatientRecord, self.patient)["vital_signs"])
+            else:
+                self.vitals = provider.vital_sign_measurements(disease=self.patient["disease"])
+        measurement: VitalMeasurement | None = self._take("observation", new, self.vitals, self.vitals)
+        if measurement is None:
+            return None
+        vital = provider._label_id(measurement["name"], "")
+        if vital not in provider.vital_definitions:
+            raise ValueError(f"'{measurement['name']}' is not a vital-sign label this locale uses; was the record generated by another locale's provider?")
+        value = provider._format_number(measurement["value"], provider.vital_definitions[vital]["decimals"])
+        unit = plain(self.language["vital_units"][measurement["unit"]])
+        line = render(self.language["vital_line"], {"vital": leaf("vital_sign", measurement["name"]), "value": leaf("vital_value", value), "unit": unit})
+        return "observations", self._render(cast(str, self._template("observation")), {"vital_line": line})
+
+    def _result(self, new: bool) -> tuple[str, Fragment] | None:
+        """The lab results other than the one the note quoted, then those again in turn.
+
+        A bare patient's note drew one correlated result; the rest of its panel is drawn
+        once. The quoted test is never written again, neither as a second value nor as a
+        repeat of the first, so a panel with nothing else adds no results.
+        """
+        provider = self.provider
+        if self.results is None:
+            quoted = self.lab["analyte"] if self.lab is not None else None
+            if "lab_panel" in self.patient and cast(PatientRecord, self.patient)["lab_panel"]:
+                panel = cast(PatientRecord, self.patient)["lab_panel"]
+            else:
+                panel = provider.lab_panel(disease=self.patient["disease"])
+            self.results = [result for result in panel if result is not self.lab and result["analyte"] != quoted]
+        result: LabResult | None = self._take("result", new, self.results, self.results)
+        if result is None:
+            return None
+        template: str = provider.random_element(self.language["templates"]["lab"])
+        return "results", render(template, {"lab_line": provider._lab_fragment(result)})
+
+    def _plan_or_follow_up(self, new: bool) -> tuple[str, Fragment] | None:
+        return self._taking_turns("plan_or_follow_up", new, [self._plan, self._follow_up])
+
+    def _plan(self, new: bool) -> tuple[str, Fragment] | None:
+        template = self._template("plan", new)
+        return None if template is None else ("plan", self._render(template, {}))
+
+    def _follow_up(self, new: bool) -> tuple[str, Fragment] | None:
+        template = self._template("follow_up", new)
+        return None if template is None else ("plan", self._render(template, {}))
 
 
 def _is_scored(code: str) -> bool:

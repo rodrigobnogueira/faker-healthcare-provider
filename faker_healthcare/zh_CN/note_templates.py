@@ -81,6 +81,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{family}{given}", "{family}女士", "患者{family}{given}"),
         "male": ("{family}{given}", "{family}先生", "患者{family}{given}"),
+        "x": ("{family}{given}", "患者{family}{given}"),
     },
     "month_names": ("一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"),
     "date_formats": ("{yyyy}年{m}月{d}日", "{yyyy}-{mm}-{dd}", "{yyyy}/{mm}/{dd}"),
@@ -108,5 +109,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit}（{flag}）",
     "assessment_line": "{instrument} {score}/{max_score}（{severity}）",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "次/分", "breaths/min": "次/分", "°C": "℃", "%": "%"},
     "facility_address": "{place}{street_address}\n邮编：{postcode}",
+    "padding_templates": {
+        "history": (
+            "另诉{symptom}。",
+            "{patient_ref}近数周出现{symptom}。",
+            "补充病史：{symptom}，持续存在。",
+            "追问病史：{symptom}。",
+        ),
+        "observation": (
+            "生命体征：{vital_line}。",
+            "查体：{vital_line}。",
+            "门诊测量：{vital_line}。",
+            "复测：{vital_line}。",
+        ),
+        "plan": (
+            "已解释{diagnosis}的诊断，解答相关疑问。",
+            "{patient_ref}知晓病情，同意治疗方案。",
+            "如{symptom}加重，及时复诊。",
+            "已发放{diagnosis}相关健康教育资料。",
+            "下次复诊时评估{diagnosis}的治疗效果。",
+        ),
+        "follow_up": (
+            "六周后门诊复诊。",
+            "三个月后复查，如有不适随时就诊。",
+            "病历摘要抄送社区全科医生。",
+            "目前暂不安排进一步检查。",
+        ),
+    },
 }

@@ -85,6 +85,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{given} {family}", "Mme {family}", "Mme {given} {family}"),
         "male": ("{given} {family}", "M. {family}", "M. {given} {family}"),
+        "x": ("{given} {family}",),
     },
     "month_names": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"),
     "date_formats": ("{dd}/{mm}/{yyyy}", "{d} {month} {yyyy}", "{dd}-{mm}-{yyyy}"),
@@ -112,5 +113,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit} ({flag})",
     "assessment_line": "{instrument} {score}/{max_score} ({severity})",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "bpm", "breaths/min": "cycles/min", "°C": "°C", "%": "%"},
     "facility_address": "{street_address}\n{postcode} {place}",
+    "padding_templates": {
+        "history": (
+            "Signale également : {symptom}.",
+            "{patient_ref} rapporte depuis quelques semaines : {symptom}.",
+            "Anamnèse complémentaire : {symptom}.",
+            "À l'interrogatoire : {symptom}.",
+        ),
+        "observation": (
+            "Constantes : {vital_line}.",
+            "À l'examen : {vital_line}.",
+            "Mesure en consultation : {vital_line}.",
+            "Contrôle : {vital_line}.",
+        ),
+        "plan": (
+            "Diagnostic de {diagnosis} expliqué, questions abordées.",
+            "{patient_ref} adhère au projet de soins.",
+            "Consignes de reconsultation données en cas d'aggravation : {symptom}.",
+            "Information écrite remise sur : {diagnosis}.",
+            "Réévaluation de la prise en charge ({diagnosis}) à la prochaine consultation.",
+        ),
+        "follow_up": (
+            "Prochain rendez-vous en consultation dans six semaines.",
+            "À revoir dans trois mois, plus tôt si besoin.",
+            "Courrier adressé au médecin traitant.",
+            "Pas d'examen complémentaire demandé à ce stade.",
+        ),
+    },
 }

@@ -23,6 +23,7 @@ from faker_healthcare.clinical_values import (
     LAB_DEFINITIONS,
     MIN_PULSE_PRESSURE_MMHG,
     PULSE_PRESSURE_RANGE_MMHG,
+    SEXES,
     VITAL_DEFINITIONS,
     measurement_band,
 )
@@ -249,6 +250,18 @@ class TestBodyMeasurements:
     def test_unknown_sex_raises(self, faker: Faker) -> None:
         with pytest.raises(ValueError, match="Unknown sex"):
             faker.body_measurements(sex="unspecified")
+
+    @pytest.mark.parametrize("sex", ["x", "X"])
+    def test_x_draws_from_one_of_the_two_profiles_at_random(self, sex: str) -> None:
+        """There is no third anthropometric reference to draw from, so `'x'` picks one of
+        the two at random and measures exactly as that profile would."""
+        profiles = set()
+        for seed in range(200):
+            twin = _seeded(seed)
+            profile = twin.random_element(SEXES)
+            profiles.add(profile)
+            assert _seeded(seed).body_measurements(sex=sex, age=40) == twin.body_measurements(sex=profile, age=40)
+        assert profiles == set(SEXES)
 
     @pytest.mark.parametrize("age", [0, 12, 17, 130])
     def test_non_adult_age_raises_rather_than_extrapolating(self, faker: Faker, age: int) -> None:

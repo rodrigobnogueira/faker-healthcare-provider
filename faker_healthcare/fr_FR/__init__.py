@@ -44,7 +44,7 @@ class Provider(BaseHealthcareProvider):
 
     # Words for staff, next of kin and notes; the role and relationship IDs, the note
     # skeleton and the span kinds are locale-neutral, in faker_healthcare/clinical_notes.py.
-    medical_job_titles: Mapping[str, tuple[str, str]] = MEDICAL_JOB_TITLES
+    medical_job_titles: Mapping[str, tuple[str, str, str]] = MEDICAL_JOB_TITLES
     next_of_kin_relationships: Mapping[str, str] = NEXT_OF_KIN_RELATIONSHIPS
     healthcare_facilities: tuple[tuple[str, str], ...] = FACILITIES
     note_language: NoteLanguage = NOTE_LANGUAGE

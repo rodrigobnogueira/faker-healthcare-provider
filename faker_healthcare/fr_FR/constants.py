@@ -267,31 +267,37 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Wrist Splint",
 )
 
-# Fonctions du personnel soignant hospitalier, par rôle (clinical_notes.JOB_ROLE_IDS) ; paires (féminin, masculin).
-MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
-    "consultant_psychiatrist": ("Praticienne hospitalière en psychiatrie", "Praticien hospitalier en psychiatrie"),
-    "consultant_cardiologist": ("Praticienne hospitalière en cardiologie", "Praticien hospitalier en cardiologie"),
-    "consultant_neurologist": ("Praticienne hospitalière en neurologie", "Praticien hospitalier en neurologie"),
-    "consultant_general_surgeon": ("Praticienne hospitalière en chirurgie viscérale et digestive", "Praticien hospitalier en chirurgie viscérale et digestive"),
-    "consultant_anaesthetist": ("Praticienne hospitalière en anesthésie-réanimation", "Praticien hospitalier en anesthésie-réanimation"),
-    "consultant_geriatrician": ("Praticienne hospitalière en gériatrie", "Praticien hospitalier en gériatrie"),
-    "consultant_paediatrician": ("Praticienne hospitalière en pédiatrie", "Praticien hospitalier en pédiatrie"),
-    "consultant_emergency_medicine": ("Praticienne hospitalière en médecine d'urgence", "Praticien hospitalier en médecine d'urgence"),
-    "specialty_registrar": ("Interne", "Interne"),
-    "general_practitioner": ("Médecin généraliste", "Médecin généraliste"),
-    "staff_nurse": ("Infirmière diplômée d'État", "Infirmier diplômé d'État"),
-    "ward_manager": ("Cadre de santé", "Cadre de santé"),
-    "clinical_nurse_specialist": ("Infirmière en pratique avancée", "Infirmier en pratique avancée"),
-    "mental_health_nurse": ("Infirmière en psychiatrie", "Infirmier en psychiatrie"),
-    "midwife": ("Sage-femme", "Sage-femme"),
-    "healthcare_assistant": ("Aide-soignante", "Aide-soignant"),
-    "physiotherapist": ("Masseuse-kinésithérapeute", "Masseur-kinésithérapeute"),
-    "occupational_therapist": ("Ergothérapeute", "Ergothérapeute"),
-    "clinical_psychologist": ("Psychologue clinicienne", "Psychologue clinicien"),
-    "pharmacist": ("Pharmacienne hospitalière", "Pharmacien hospitalier"),
-    "dietitian": ("Diététicienne", "Diététicien"),
-    "speech_and_language_therapist": ("Orthophoniste", "Orthophoniste"),
-    "radiographer": ("Manipulatrice en électroradiologie médicale", "Manipulateur en électroradiologie médicale"),
+# Fonctions du personnel soignant hospitalier, par rôle (clinical_notes.JOB_ROLE_IDS) ; triplets (féminin, masculin, neutre).
+# Neutre (pour sex="x") : le titre épicène quand il existe (Interne, Sage-femme, Cadre de santé, Kinésithérapeute) ;
+# sinon la forme générique des textes statutaires (Praticien hospitalier, Infirmier diplômé d'État).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str, str]] = {
+    "consultant_psychiatrist": ("Praticienne hospitalière en psychiatrie", "Praticien hospitalier en psychiatrie", "Praticien hospitalier en psychiatrie"),
+    "consultant_cardiologist": ("Praticienne hospitalière en cardiologie", "Praticien hospitalier en cardiologie", "Praticien hospitalier en cardiologie"),
+    "consultant_neurologist": ("Praticienne hospitalière en neurologie", "Praticien hospitalier en neurologie", "Praticien hospitalier en neurologie"),
+    "consultant_general_surgeon": (
+        "Praticienne hospitalière en chirurgie viscérale et digestive",
+        "Praticien hospitalier en chirurgie viscérale et digestive",
+        "Praticien hospitalier en chirurgie viscérale et digestive",
+    ),
+    "consultant_anaesthetist": ("Praticienne hospitalière en anesthésie-réanimation", "Praticien hospitalier en anesthésie-réanimation", "Praticien hospitalier en anesthésie-réanimation"),
+    "consultant_geriatrician": ("Praticienne hospitalière en gériatrie", "Praticien hospitalier en gériatrie", "Praticien hospitalier en gériatrie"),
+    "consultant_paediatrician": ("Praticienne hospitalière en pédiatrie", "Praticien hospitalier en pédiatrie", "Praticien hospitalier en pédiatrie"),
+    "consultant_emergency_medicine": ("Praticienne hospitalière en médecine d'urgence", "Praticien hospitalier en médecine d'urgence", "Praticien hospitalier en médecine d'urgence"),
+    "specialty_registrar": ("Interne", "Interne", "Interne"),
+    "general_practitioner": ("Médecin généraliste", "Médecin généraliste", "Médecin généraliste"),
+    "staff_nurse": ("Infirmière diplômée d'État", "Infirmier diplômé d'État", "Infirmier diplômé d'État"),
+    "ward_manager": ("Cadre de santé", "Cadre de santé", "Cadre de santé"),
+    "clinical_nurse_specialist": ("Infirmière en pratique avancée", "Infirmier en pratique avancée", "Infirmier en pratique avancée"),
+    "mental_health_nurse": ("Infirmière en psychiatrie", "Infirmier en psychiatrie", "Infirmier en psychiatrie"),
+    "midwife": ("Sage-femme", "Sage-femme", "Sage-femme"),
+    "healthcare_assistant": ("Aide-soignante", "Aide-soignant", "Aide-soignant"),
+    "physiotherapist": ("Masseuse-kinésithérapeute", "Masseur-kinésithérapeute", "Kinésithérapeute"),
+    "occupational_therapist": ("Ergothérapeute", "Ergothérapeute", "Ergothérapeute"),
+    "clinical_psychologist": ("Psychologue clinicienne", "Psychologue clinicien", "Psychologue clinicien"),
+    "pharmacist": ("Pharmacienne hospitalière", "Pharmacien hospitalier", "Pharmacien hospitalier"),
+    "dietitian": ("Diététicienne", "Diététicien", "Diététicien"),
+    "speech_and_language_therapist": ("Orthophoniste", "Orthophoniste", "Orthophoniste"),
+    "radiographer": ("Manipulatrice en électroradiologie médicale", "Manipulateur en électroradiologie médicale", "Manipulateur en électroradiologie médicale"),
 }
 
 # Lien avec le patient (famille ou aidant), par ID (clinical_notes.KIN_RELATIONSHIPS).

@@ -81,6 +81,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{given} {family}", "Sra. {family}", "{given}"),
         "male": ("{given} {family}", "Sr. {family}", "{given}"),
+        "x": ("{given} {family}", "Paciente {given} {family}", "{given}"),
     },
     "month_names": ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"),
     "date_formats": ("{dd}/{mm}/{yyyy}", "{d} de {month} de {yyyy}", "{dd}.{mm}.{yyyy}"),
@@ -108,5 +109,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit} ({flag})",
     "assessment_line": "{instrument} {score}/{max_score} ({severity})",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "bpm", "breaths/min": "irpm", "°C": "°C", "%": "%"},
     "facility_address": "{street_address}\n{place}\nCEP {postcode}",
+    "padding_templates": {
+        "history": (
+            "Refere também: {symptom}.",
+            "{patient_ref} relata nas últimas semanas: {symptom}.",
+            "História adicional: {symptom}, em curso.",
+            "Ao interrogatório dirigido: {symptom}.",
+        ),
+        "observation": (
+            "Sinais vitais: {vital_line}.",
+            "Ao exame: {vital_line}.",
+            "Aferição na consulta: {vital_line}.",
+            "Reavaliação: {vital_line}.",
+        ),
+        "plan": (
+            "Diagnóstico de {diagnosis} explicado; dúvidas esclarecidas.",
+            "{patient_ref} ciente e de acordo com a conduta.",
+            "Oriento retorno imediato em caso de piora: {symptom}.",
+            "Entregues orientações por escrito sobre {diagnosis}.",
+            "Reavaliar o manejo de {diagnosis} na próxima consulta.",
+        ),
+        "follow_up": (
+            "Retorno ambulatorial em seis semanas.",
+            "Retorno em três meses ou antes, se necessário.",
+            "Seguimento compartilhado com a equipe de Atenção Primária.",
+            "Sem novos exames solicitados no momento.",
+        ),
+    },
 }

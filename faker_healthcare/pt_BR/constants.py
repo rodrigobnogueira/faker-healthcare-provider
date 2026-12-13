@@ -272,31 +272,33 @@ NON_DRUG_INTERVENTIONS: tuple[str, ...] = (
     "Tala de punho",
 )
 
-# Cargos de profissionais de saúde (SUS), por papel (clinical_notes.JOB_ROLE_IDS); pares (feminino, masculino).
-MEDICAL_JOB_TITLES: dict[str, tuple[str, str]] = {
-    "consultant_psychiatrist": ("Médica psiquiatra", "Médico psiquiatra"),
-    "consultant_cardiologist": ("Médica cardiologista", "Médico cardiologista"),
-    "consultant_neurologist": ("Médica neurologista", "Médico neurologista"),
-    "consultant_general_surgeon": ("Cirurgiã geral", "Cirurgião geral"),
-    "consultant_anaesthetist": ("Médica anestesiologista", "Médico anestesiologista"),
-    "consultant_geriatrician": ("Médica geriatra", "Médico geriatra"),
-    "consultant_paediatrician": ("Médica pediatra", "Médico pediatra"),
-    "consultant_emergency_medicine": ("Médica emergencista", "Médico emergencista"),
-    "specialty_registrar": ("Médica residente", "Médico residente"),
-    "general_practitioner": ("Médica de família e comunidade", "Médico de família e comunidade"),
-    "staff_nurse": ("Enfermeira", "Enfermeiro"),
-    "ward_manager": ("Enfermeira-chefe", "Enfermeiro-chefe"),
-    "clinical_nurse_specialist": ("Enfermeira especialista", "Enfermeiro especialista"),
-    "mental_health_nurse": ("Enfermeira de saúde mental", "Enfermeiro de saúde mental"),
-    "midwife": ("Enfermeira obstétrica", "Enfermeiro obstétrico"),
-    "healthcare_assistant": ("Técnica de enfermagem", "Técnico de enfermagem"),
-    "physiotherapist": ("Fisioterapeuta", "Fisioterapeuta"),
-    "occupational_therapist": ("Terapeuta ocupacional", "Terapeuta ocupacional"),
-    "clinical_psychologist": ("Psicóloga clínica", "Psicólogo clínico"),
-    "pharmacist": ("Farmacêutica clínica", "Farmacêutico clínico"),
-    "dietitian": ("Nutricionista", "Nutricionista"),
-    "speech_and_language_therapist": ("Fonoaudióloga", "Fonoaudiólogo"),
-    "radiographer": ("Técnica em radiologia", "Técnico em radiologia"),
+# Cargos de profissionais de saúde (SUS), por papel (clinical_notes.JOB_ROLE_IDS); trios (feminino, masculino, neutro).
+# Neutro (para sex="x"): o título comum de dois gêneros onde existe (Psiquiatra, Pediatra, Chefe de enfermagem,
+# Especialista em ...); senão, a forma genérica usada pelos serviços de saúde (Enfermeiro, Técnico de enfermagem).
+MEDICAL_JOB_TITLES: dict[str, tuple[str, str, str]] = {
+    "consultant_psychiatrist": ("Médica psiquiatra", "Médico psiquiatra", "Psiquiatra"),
+    "consultant_cardiologist": ("Médica cardiologista", "Médico cardiologista", "Cardiologista"),
+    "consultant_neurologist": ("Médica neurologista", "Médico neurologista", "Neurologista"),
+    "consultant_general_surgeon": ("Cirurgiã geral", "Cirurgião geral", "Especialista em cirurgia geral"),
+    "consultant_anaesthetist": ("Médica anestesiologista", "Médico anestesiologista", "Anestesiologista"),
+    "consultant_geriatrician": ("Médica geriatra", "Médico geriatra", "Geriatra"),
+    "consultant_paediatrician": ("Médica pediatra", "Médico pediatra", "Pediatra"),
+    "consultant_emergency_medicine": ("Médica emergencista", "Médico emergencista", "Emergencista"),
+    "specialty_registrar": ("Médica residente", "Médico residente", "Médico residente"),
+    "general_practitioner": ("Médica de família e comunidade", "Médico de família e comunidade", "Especialista em medicina de família e comunidade"),
+    "staff_nurse": ("Enfermeira", "Enfermeiro", "Enfermeiro"),
+    "ward_manager": ("Enfermeira-chefe", "Enfermeiro-chefe", "Chefe de enfermagem"),
+    "clinical_nurse_specialist": ("Enfermeira especialista", "Enfermeiro especialista", "Enfermeiro especialista"),
+    "mental_health_nurse": ("Enfermeira de saúde mental", "Enfermeiro de saúde mental", "Enfermeiro de saúde mental"),
+    "midwife": ("Enfermeira obstétrica", "Enfermeiro obstétrico", "Enfermeiro obstétrico"),
+    "healthcare_assistant": ("Técnica de enfermagem", "Técnico de enfermagem", "Técnico de enfermagem"),
+    "physiotherapist": ("Fisioterapeuta", "Fisioterapeuta", "Fisioterapeuta"),
+    "occupational_therapist": ("Terapeuta ocupacional", "Terapeuta ocupacional", "Terapeuta ocupacional"),
+    "clinical_psychologist": ("Psicóloga clínica", "Psicólogo clínico", "Psicólogo clínico"),
+    "pharmacist": ("Farmacêutica clínica", "Farmacêutico clínico", "Farmacêutico clínico"),
+    "dietitian": ("Nutricionista", "Nutricionista", "Nutricionista"),
+    "speech_and_language_therapist": ("Fonoaudióloga", "Fonoaudiólogo", "Fonoaudiólogo"),
+    "radiographer": ("Técnica em radiologia", "Técnico em radiologia", "Técnico em radiologia"),
 }
 
 # Parentesco do familiar ou cuidador, por ID (clinical_notes.KIN_RELATIONSHIPS).

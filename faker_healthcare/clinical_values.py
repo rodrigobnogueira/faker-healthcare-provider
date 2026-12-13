@@ -67,7 +67,7 @@ Known simplifications (stated rather than hidden)
 - **Direction, not severity** — see SEVERITY_TIERS below.
 """
 
-from .types import DemographicConstraint, Direction, Flag, LabDefinition, Sex, VitalDefinition
+from .types import BinarySex, DemographicConstraint, Direction, Flag, LabDefinition, Sex, VitalDefinition
 
 
 __all__ = [
@@ -95,6 +95,7 @@ __all__ = [
     "SEVERITY_RESOLUTION",
     "SEVERITY_TIERS",
     "SEXES",
+    "SEX_IDS",
     "SEX_PROBABILITY_RESOLUTION",
     "VITAL_DEFINITIONS",
     "age_bands_for",
@@ -292,7 +293,7 @@ CONDITION_LAB_EFFECTS: dict[str, dict[str, Direction]] = {
 # averages (NCD-RisC pooled adult heights for Western populations, and an adult BMI
 # distribution centred slightly above the "overweight" threshold, which is where the
 # adult populations of most high-income countries now sit).
-BODY_PROFILES: dict[str, dict[str, float]] = {
+BODY_PROFILES: dict[BinarySex, dict[str, float]] = {
     "male": {"height_mean_cm": 175.0, "height_sd_cm": 7.0, "height_min_cm": 150.0, "height_max_cm": 205.0},
     "female": {"height_mean_cm": 162.0, "height_sd_cm": 6.5, "height_min_cm": 140.0, "height_max_cm": 190.0},
 }
@@ -300,7 +301,15 @@ BODY_PROFILES: dict[str, dict[str, float]] = {
 # The same two keys as BODY_PROFILES, as an ordered tuple: `patient()` draws a sex from
 # it, and a tuple (not a dict view) is what keeps that draw stable and typed. A test
 # asserts the two stay the same set.
-SEXES: tuple[Sex, ...] = ("male", "female")
+SEXES: tuple[BinarySex, ...] = ("male", "female")
+
+# Every sex ID a `sex=` argument accepts: the two above, which a default draw chooses
+# between, plus `"x"`, a patient recorded as neither, which only a caller asks for. Adding
+# "x" to SEXES instead would change what every seeded default draw returns. There is no
+# third anthropometric profile, so `body_measurements(sex="x")` measures as one of the
+# two, chosen at random; and "x" never satisfies a `sex` lock in DEMOGRAPHIC_CONSTRAINTS,
+# while a `female_probability` weighting does not exclude it.
+SEX_IDS: tuple[Sex, ...] = (*SEXES, "x")
 
 BMI_MEAN = 26.5
 BMI_SD = 4.5
@@ -693,7 +702,8 @@ def satisfies_demographics(code: str, sex: Sex, age: int) -> bool:
     """Whether a patient of this sex and age could have the condition with this code.
 
     A `female_probability` weighting is deliberately not consulted: a weighted condition
-    can occur in either sex, and this predicate answers "could", not "how often".
+    can occur in either sex, and this predicate answers "could", not "how often". A `sex`
+    lock excludes everyone else, including `"x"`, a patient recorded as neither.
     """
     constraint = DEMOGRAPHIC_CONSTRAINTS.get(code, {})
     if "sex" in constraint and constraint["sex"] != sex:

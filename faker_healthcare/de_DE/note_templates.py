@@ -84,6 +84,7 @@ NOTE_LANGUAGE: NoteLanguage = {
     "patient_references": {
         "female": ("{given} {family}", "Frau {family}", "Frau {given} {family}"),
         "male": ("{given} {family}", "Herr {family}", "Herr {given} {family}"),
+        "x": ("{given} {family}",),
     },
     "month_names": ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"),
     "date_formats": ("{dd}.{mm}.{yyyy}", "{d}. {month} {yyyy}", "{yyyy}-{mm}-{dd}"),
@@ -111,5 +112,34 @@ NOTE_LANGUAGE: NoteLanguage = {
     "lab_line": "{analyte} {value} {unit}",
     "abnormal_lab_line": "{analyte} {value} {unit} ({flag})",
     "assessment_line": "{instrument} {score}/{max_score} ({severity})",
+    "vital_line": "{vital} {value} {unit}",
+    "vital_units": {"mmHg": "mmHg", "bpm": "Schläge/min", "breaths/min": "Atemzüge/min", "°C": "°C", "%": "%"},
     "facility_address": "{street_address}\n{postcode} {place}",
+    "padding_templates": {
+        "history": (
+            "Weiterhin angegeben: {symptom}.",
+            "{patient_ref} berichtet seit einigen Wochen über: {symptom}.",
+            "Erweiterte Anamnese: {symptom}.",
+            "Auf gezielte Nachfrage: {symptom}.",
+        ),
+        "observation": (
+            "Vitalparameter: {vital_line}.",
+            "Klinischer Befund: {vital_line}.",
+            "In der Sprechstunde gemessen: {vital_line}.",
+            "Kontrollmessung: {vital_line}.",
+        ),
+        "plan": (
+            "Diagnose {diagnosis} erläutert, Fragen beantwortet.",
+            "{patient_ref} ist mit dem Procedere einverstanden.",
+            "Bei Verschlechterung ({symptom}) umgehende Wiedervorstellung empfohlen.",
+            "Schriftliche Informationen zu {diagnosis} ausgehändigt.",
+            "Therapie bei {diagnosis} beim nächsten Termin überprüfen.",
+        ),
+        "follow_up": (
+            "Wiedervorstellung in der Ambulanz in sechs Wochen.",
+            "Kontrolle in drei Monaten, bei Bedarf früher.",
+            "Brief nachrichtlich an die Hausarztpraxis.",
+            "Derzeit keine weitere Diagnostik geplant.",
+        ),
+    },
 }

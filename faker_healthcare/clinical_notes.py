@@ -24,6 +24,20 @@ spans of its own (a full name carries a given-name span and a family-name span),
 offsets compose however deeply the templates nest. There is no step that could put a span
 in the wrong place, which is why the tests can assert it over thousands of notes.
 
+Padding a note to a length
+--------------------------
+`clinical_note(min_words=...)` keeps adding lines until the note reaches a word count, for
+a test that needs notes of a realistic length. Every added line is clinical and comes
+from the same patient: more history (the patient's own symptoms), observations (the
+record's vital signs), further results and medication lines (the record's own panel and
+orders, through the ordinary `lab` and `medication_*` phrasings), and plan and follow-up
+lines. The sections take turns, one line each per round, and each writes what the note
+has not said before anything is repeated: no line repeats while any section still has a
+new one, and the lab test the note quoted is never quoted again. They go through the
+same renderer, so their spans are exact too. The phrasings are `PADDING_SLOTS`, kept apart from `NOTE_SLOTS` because a padding line is repeatable and
+a skeleton line is not, and none of them carries gendered agreement with the patient.
+`word_count()` is the one definition of a word, in every locale; see its docstring.
+
 What is deliberately NOT here
 -----------------------------
 - **No instrument items.** An assessment line carries the instrument's name, the score,
@@ -35,6 +49,7 @@ What is deliberately NOT here
   and the NHS Number from the reserved 999 test range.
 """
 
+import re
 from string import Formatter
 from typing import NamedTuple
 
@@ -51,11 +66,14 @@ __all__ = [
     "JOB_ROLE_IDS",
     "KIN_RELATIONSHIPS",
     "LINE_FIELDS",
+    "MAX_NOTE_WORDS",
     "NAME_FIELDS",
     "NOTE_AUTHOR_ROLE_IDS",
     "NOTE_SLOTS",
     "NOTE_SLOT_FIELDS",
     "OPTIONAL_NOTE_SLOTS",
+    "PADDING_SLOTS",
+    "PADDING_SLOT_FIELDS",
     "PAEDIATRIC_AUTHOR_ROLE_IDS",
     "RECORD_NUMBER_RANGE",
     "SPAN_KINDS",
@@ -67,6 +85,7 @@ __all__ = [
     "plain",
     "render",
     "template_fields",
+    "word_count",
 ]
 
 
@@ -75,10 +94,14 @@ __all__ = [
 # --------------------------------------------------------------------------------------
 
 # One ID per role. Each locale's MEDICAL_JOB_TITLES maps every ID to the title that role
-# carries in that country's health system, as a (female, male) pair because most of the
-# six languages inflect the title for the holder's sex (Oberärztin/Oberarzt,
-# Enfermera/Enfermero). Roles were chosen to exist in all six systems: paramedics are
-# left out because France and Spain have no equivalent profession.
+# carries in that country's health system, as a (female, male, neutral) triple because
+# most of the six languages inflect the title for the holder's sex (Oberärztin/Oberarzt,
+# Enfermera/Enfermero). The neutral form is what `medical_job_title(sex="x")` returns: the
+# language's established gender-neutral title where it has one (Pflegefachperson,
+# Stationsleitung, Psiquiatra), otherwise the form that country's health services use
+# generically, which is usually the masculine; where the title does not inflect, it is
+# that title. Roles were chosen to exist in all six systems: paramedics are left out
+# because France and Spain have no equivalent profession.
 JOB_ROLE_IDS: tuple[str, ...] = (
     "consultant_psychiatrist",
     "consultant_cardiologist",
@@ -140,7 +163,9 @@ def note_author_roles(icd10: str, age: int, adult_age: int) -> tuple[str, ...]:
 # --------------------------------------------------------------------------------------
 
 # Every relationship names its own sex, so a daughter gets a female given name and the
-# relationship word never has to be inflected. The patient-age windows keep the pairing
+# relationship word never has to be inflected. A relative is always "female" or "male":
+# the opt-in third sex `"x"` is for the patient a caller asks about, and a relationship
+# word for a relative of neither sex would be a new relationship, not an inflection. The patient-age windows keep the pairing
 # plausible; every age from 0 upwards has at least one relationship available, which a
 # test asserts.
 KIN_RELATIONSHIPS: dict[str, KinRelationship] = {
@@ -225,8 +250,29 @@ LINE_FIELDS: dict[str, frozenset[str]] = {
     "lab_line": frozenset({"analyte", "value", "unit"}),
     "abnormal_lab_line": frozenset({"analyte", "value", "unit", "flag"}),
     "assessment_line": frozenset({"instrument", "score", "max_score", "severity"}),
+    "vital_line": frozenset({"vital", "value", "unit"}),
 }
 FACILITY_ADDRESS_FIELDS: frozenset[str] = frozenset({"street_address", "postcode", "place"})
+
+# The extra lines `clinical_note(min_words=...)` adds, which repeat only once every new line
+# is used. Each is placed in the skeleton where a reader expects it: `history` after the
+# presentation, `observation` and then further lab results (phrased by the `lab` slot)
+# before the impression, `plan` and `follow_up` before the signature; the record's other
+# medication orders go before the lab line, phrased by their own `medication_*` slot. A child's note pads with `history`,
+# `plan` and `follow_up` only, because the rest quotes adult data. Every phrasing must
+# carry words of its own (a test holds that), which is what guarantees padding ends.
+PADDING_SLOTS: tuple[str, ...] = ("history", "observation", "plan", "follow_up")
+PADDING_SLOT_FIELDS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "history": (frozenset({"symptom"}), frozenset({"patient_ref"})),
+    "observation": (frozenset({"vital_line"}), frozenset()),
+    "plan": (frozenset(), frozenset({"diagnosis", "symptom", "patient_ref"})),
+    "follow_up": (frozenset(), frozenset()),
+}
+
+# The largest `min_words` a note accepts. Padding is linear in the target, so this is a
+# guard against a typo of a few extra zeros, not a performance limit: a long discharge
+# summary is a few thousand words.
+MAX_NOTE_WORDS = 50_000
 DATE_FIELDS: frozenset[str] = frozenset({"d", "dd", "m", "mm", "yyyy", "month"})
 
 # A hospital record number: eight digits, never starting with 0 so it reads the same
@@ -266,6 +312,8 @@ SPAN_KINDS: dict[str, bool] = {
     "medication": False,
     "lab_analyte": False,
     "lab_value": False,
+    "vital_sign": False,
+    "vital_value": False,
     "assessment_score": False,
     "diagnosis": False,
     "icd10": False,
@@ -348,3 +396,22 @@ def join(fragments: list[Fragment], separator: str) -> Fragment:
         text.append(fragment.text)
         length += len(fragment.text)
     return Fragment("".join(text), tuple(spans))
+
+
+# Han ideographs: the CJK Unified Ideographs block, Extension A, and the compatibility block.
+_HAN = "\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
+_WORD_TOKEN = re.compile(rf"[{_HAN}]|[^\s{_HAN}]+")
+
+
+def word_count(text: str) -> int:
+    """Count the words in a note the way `clinical_note(min_words=...)` does.
+
+    A word is a run of characters between whitespace that contains at least one letter or
+    digit, so "6.7", "mmol/L." and "1-0-1" are one word each and a lone "-" or ":" is
+    none. Chinese is written without spaces, so there **each Han character counts as one
+    word** — the unit Chinese word counts conventionally use (字数) — and the Latin,
+    numeric and punctuation runs between them follow the rule above: "血钾 3.5 mmol/L。"
+    is two characters plus two words, four. One definition for all six locales; a note in
+    a Latin-script language has no Han characters and so only the first rule applies.
+    """
+    return sum(1 for token in _WORD_TOKEN.findall(text) if any(character.isalnum() for character in token))
